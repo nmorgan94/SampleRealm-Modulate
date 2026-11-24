@@ -20,7 +20,7 @@ public:
     static constexpr int width = 900, height = 600;
 
     // As HEADER_LAYOUT in webui/src/ModulateEditor.tsx
-    static constexpr HeaderBar::Layout headerLayout { .height = 70, .edge = 10, .titleWidth = 400, .titleHeight = 36.0f,
+    static constexpr HeaderBar::Layout headerLayout { .height = 70, .edge = 10, .titleWidth = 425, .titleHeight = 36.0f,
                                                       .gap = 12, .controlsHeight = 30, .meterWidth = 90, .meterInset = 6 };
 
     explicit AudioPluginAudioProcessorEditor (AudioPluginAudioProcessor&);

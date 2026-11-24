@@ -22,7 +22,7 @@ import { VoicePanel } from './VoicePanel.tsx';
 const HEADER_LAYOUT: HeaderLayout = {
   height: 70,
   edge: 10,
-  titleWidth: 400,
+  titleWidth: 425,
   titleHeight: 36,
   gap: 12,
   controlsHeight: 30,

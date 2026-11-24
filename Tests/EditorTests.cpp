@@ -53,9 +53,8 @@ TEST_CASE_METHOD (ProcessorFixture, "The header fits the title, the preset bar a
     CHECK (headers[0]->getBounds() == juce::Rectangle<int> (0, 0, AudioPluginAudioProcessorEditor::width, layout.height));
     CHECK (headers[0]->getTitle() == "SampleRealm: MODULATE");
 
-    // Squeezed no further than HeaderBar's 70%, so not cut short
-    const juce::Font titleFont (CustomLookAndFeel::orbitron (CustomLookAndFeel::boldWeight).withHeight (layout.titleHeight));
-    CHECK (juce::GlyphArrangement::getStringWidth (titleFont, headers[0]->getTitle()) * 0.7f <= static_cast<float> (layout.titleWidth));
+    CAPTURE (headers[0]->titleTextWidth());
+    CHECK (headers[0]->titleSqueeze() == 1.0f);
 
     const auto bars = descendantsOf<PresetBar> (*headers[0]);
     REQUIRE (bars.size() == 1);

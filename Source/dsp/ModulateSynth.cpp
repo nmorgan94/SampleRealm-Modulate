@@ -97,7 +97,7 @@ void ModulateSynth::process(juce::AudioBuffer<float>& buffer, const juce::MidiBu
     if (isOn(filterEnable))
     {
         drive.setDrive(modulated(ParameterSpecs::drive));
-        drive.process(buffer, isOn(driveHq));
+        drive.process(buffer);
         filter.process(buffer);
     }
 

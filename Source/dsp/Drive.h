@@ -15,7 +15,6 @@ public:
         oversampler = std::make_unique<juce::dsp::Oversampling<float>>(static_cast<size_t>(numChannels), 1,
                                                                         juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR);
         oversampler->initProcessing(maxBlockSize);
-        currentHQ = false;
     }
 
     void setDrive(float amount01)                  // 0..1 from the (modulated) param
@@ -25,29 +24,17 @@ public:
         invTanh   = driveGain > kMinGain ? 1.0f / std::tanh(driveGain) : 1.0f;
     }
 
-    void process(juce::AudioBuffer<float>& buffer, bool hq)
+    void process(juce::AudioBuffer<float>& buffer)
     {
         juce::dsp::AudioBlock<float> block(buffer);
 
-        const bool useHQ = hq && maxBlockSize > 0
-                              && block.getNumChannels() == oversampler->numChannels;
-
-        if (useHQ != currentHQ)
-        {
-            currentHQ = useHQ;
-            if (useHQ)
-                oversampler->reset();
-        }
-
-        if (driveGain <= kMinGain)
-            return;
-
-        if (! useHQ)
+        if (maxBlockSize == 0 || block.getNumChannels() != oversampler->numChannels)
         {
             shapeBlock(block);
             return;
         }
 
+        // Runs at no drive too, so the drive coming in doesn't switch paths.
         // The oversampler is sized for the prepared block, so a bigger host block goes in chunks
         const auto numSamples = block.getNumSamples();
 
@@ -62,6 +49,9 @@ public:
 private:
     void shapeBlock(const juce::dsp::AudioBlock<float>& block) const
     {
+        if (driveGain <= kMinGain)
+            return;
+
         for (size_t channel = 0; channel < block.getNumChannels(); ++channel)
             for (auto& sample : std::span(block.getChannelPointer(channel), block.getNumSamples()))
                 sample = shape(sample);
@@ -76,7 +66,6 @@ private:
     static constexpr float kMinGain     = 1.0e-4f;
     float driveGain = 0.0f;
     float invTanh   = 1.0f;
-    bool  currentHQ = false;
 
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
     size_t maxBlockSize = 0;

@@ -527,7 +527,7 @@ export function Toggle({ backend, id, bounds }: { backend: ModulateBackend; id: 
   );
 }
 
-export function PillToggle({ backend, id, bounds, text, enabled = true }: { backend: ModulateBackend; id: string; bounds: Rect; text: string; enabled?: boolean }) {
+export function PillToggle({ backend, id, bounds, text }: { backend: ModulateBackend; id: string; bounds: Rect; text: string }) {
   const { value, commit, param } = useParam(backend, id);
   const on = value >= 0.5;
 
@@ -535,7 +535,7 @@ export function PillToggle({ backend, id, bounds, text, enabled = true }: { back
     <button
       type="button"
       className="cursor-pointer p-0.5"
-      style={{ ...at(bounds), ...dimmed(enabled) }}
+      style={at(bounds)}
       aria-label={param.name}
       aria-pressed={on}
       onClick={() => commit(on ? 0 : 1)}

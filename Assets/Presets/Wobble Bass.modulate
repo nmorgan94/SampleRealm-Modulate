@@ -3,7 +3,6 @@
 <PRESET name="Wobble Bass" category="Bass" author="SampleRealm" formatVersion="1">
   <Parameters>
     <PARAM id="drive" value="0.3"/>
-    <PARAM id="drive_hq" value="1.0"/>
     <PARAM id="env1_attack" value="0.003"/>
     <PARAM id="env1_decay" value="0.3"/>
     <PARAM id="env1_release" value="0.1"/>

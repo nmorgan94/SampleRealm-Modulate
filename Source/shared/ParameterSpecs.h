@@ -109,7 +109,6 @@ namespace ParameterSpecs
     inline constexpr Spec filterCutoff { "filter_cutoff", "Filter Cutoff", Kind::real, 20.0f, 20000.0f, 1000.0f, 1.0f, 0.3f };
     inline constexpr Spec filterResonance { "filter_resonance", "Filter Resonance", Kind::real, 0.0f, 1.0f, 0.5f, 0.01f };
     inline constexpr Spec drive { "drive", "Drive", Kind::real, 0.0f, 1.0f, 0.0f, 0.01f };
-    inline constexpr Spec driveHq = choice ("drive_hq", "Drive HQ", offOn, 0);
 
     inline constexpr Spec glideTime { "glide_time", "Glide Time", Kind::real, 0.0f, 2.0f, 0.0f, 0.001f, 0.4f };
     inline constexpr Spec glideMode = choice ("glide_mode", "Glide Mode", glideModes, 1);
@@ -171,7 +170,7 @@ namespace ParameterSpecs
         &lfo[1].mode, &lfo[1].rate, &lfo[1].sync, &lfo[1].syncRate, &lfo[1].tension,
         &lfo[2].mode, &lfo[2].rate, &lfo[2].sync, &lfo[2].syncRate, &lfo[2].tension,
         &lfo[3].mode, &lfo[3].rate, &lfo[3].sync, &lfo[3].syncRate, &lfo[3].tension,
-        &filterEnable, &filterMode, &filterSlope, &filterCutoff, &filterResonance, &drive, &driveHq,
+        &filterEnable, &filterMode, &filterSlope, &filterCutoff, &filterResonance, &drive,
         &glideTime, &glideMode, &coarsePitch, &numVoices, &unisonVoices, &unisonDetune, &unisonSpread,
         &env[0].attack, &env[0].decay, &env[0].sustain, &env[0].release, &env[0].attackCurve, &env[0].decayCurve, &env[0].releaseCurve,
         &env[1].attack, &env[1].decay, &env[1].sustain, &env[1].release, &env[1].attackCurve, &env[1].decayCurve, &env[1].releaseCurve,

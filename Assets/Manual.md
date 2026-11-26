@@ -16,8 +16,7 @@ White or pink noise, mixed in at its LEVEL when switched on.
 ## Filter
 
 Lowpass, highpass, bandpass or notch, at 12 or 24 dB per octave. CUTOFF and RESONANCE shape it, and the
-display shows the response. DRIVE saturates the sound before the filter. HQ oversamples the drive for less
-aliasing, at more CPU.
+display shows the response. DRIVE saturates the sound before the filter.
 
 ## Voice
 

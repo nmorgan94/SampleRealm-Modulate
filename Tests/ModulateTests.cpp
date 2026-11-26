@@ -132,12 +132,10 @@ TEST_CASE_METHOD (ProcessorFixture, "Output stays finite across block sizes and 
 
     SECTION ("Filter and drive at extremes")
     {
-        const auto hq = GENERATE (0.0f, 1.0f);
         const auto mode = GENERATE (0.0f, 1.0f, 2.0f, 3.0f);
-        CAPTURE (hq, mode);
+        CAPTURE (mode);
 
         setParameter (processor, "drive", 1.0f);
-        setParameter (processor, "drive_hq", hq);
         setParameter (processor, "filter_mode", mode);
         setParameter (processor, "filter_slope", 1.0f);
         setParameter (processor, "filter_resonance", 1.0f);

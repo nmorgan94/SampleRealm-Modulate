@@ -70,7 +70,6 @@ TEST_CASE_METHOD (TestHelpers::ProcessorFixture, "Parameters match the snapshot 
         { "filter_cutoff", 1, "Filter Cutoff", "", 20.0f, 20000.0f, 1.0f, 0.3f, 1000.0f, { "20", "2002", "20000" } },
         { "filter_resonance", 1, "Filter Resonance", "", 0.0f, 1.0f, 0.01f, 1.0f, 0.5f, { "0.00", "0.50", "1.00" } },
         { "drive", 1, "Drive", "", 0.0f, 1.0f, 0.01f, 1.0f, 0.0f, { "0.00", "0.50", "1.00" } },
-        { "drive_hq", 1, "Drive HQ", "", 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, { "Off", "Off", "On" } },
         { "glide_time", 1, "Glide Time", "", 0.0f, 2.0f, 0.001f, 0.4f, 0.0f, { "0.000", "0.354", "2.000" } },
         { "glide_mode", 1, "Glide Mode", "", 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, { "Time", "Time", "Rate" } },
         { "coarse_pitch", 1, "Coarse Pitch", "", -36.0f, 36.0f, 0.01f, 1.0f, 0.0f, { "-36.00", "0.00", "36.00" } },

@@ -46,10 +46,6 @@ public:
         addAndMakeVisible(resonanceKnob);
         addAndMakeVisible(driveKnob);
 
-        hqButton.setButtonText("HQ");
-        hqButton.getProperties().set("pillToggle", true);
-        addAndMakeVisible(hqButton);
-
         auto& apvts = proc.getAPVTS();
         enableAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
             apvts, ParameterSpecs::filterEnable.id, enableButton);
@@ -63,8 +59,6 @@ public:
             apvts, ParameterSpecs::filterResonance.id, resonanceKnob.getSlider());
         driveAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
             apvts, ParameterSpecs::drive.id, driveKnob.getSlider());
-        hqAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
-            apvts, ParameterSpecs::driveHq.id, hqButton);
 
         addAndMakeVisible(responseDisplay);
 
@@ -146,9 +140,6 @@ public:
         driveKnob.setBounds(knobArea.removeFromLeft(knobWidth).reduced(5));
         cutoffKnob.setBounds(knobArea.removeFromLeft(knobWidth).reduced(5));
         resonanceKnob.setBounds(knobArea.reduced(5));
-
-        auto knobBounds = driveKnob.getSlider().getBounds() + driveKnob.getPosition();
-        hqButton.setBounds(knobBounds.removeFromTop(14).removeFromRight(20).translated(15, 0));
     }
     
 private:
@@ -190,9 +181,6 @@ private:
             knob->setEnabled(isEnabled);
         }
 
-        hqButton.setAlpha(alpha);
-        hqButton.setEnabled(isEnabled);
-
         updateResponseDisplay();
 
         if (isEnabled && isVisible())
@@ -213,8 +201,6 @@ private:
     juce::ComboBox slopeSelector;
 
     LabeledKnob<ModulatableSlider> driveKnob;
-    juce::ToggleButton hqButton;
-
     LabeledKnob<ModulatableSlider> cutoffKnob;
     LabeledKnob<ModulatableSlider> resonanceKnob;
 
@@ -226,7 +212,6 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cutoffAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> resonanceAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> driveAttachment;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> hqAttachment;
-    
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FilterPanel)
 };

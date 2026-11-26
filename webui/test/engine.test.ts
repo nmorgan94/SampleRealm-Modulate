@@ -70,8 +70,8 @@ test('the ui info carries the version, the commit, the build type and every para
   assert.match(info.version, /^\d+\.\d+\.\d+$/);
   assert.match(info.commit, /^([0-9a-f]{7,}(-local)?|unknown)$/);
   assert.match(info.build, /^(Debug|Release)$/);
-  assert.equal(info.params.length, 87);
-  assert.equal(new Set(info.params.map((p) => p.id)).size, 87);
+  assert.equal(info.params.length, 86);
+  assert.equal(new Set(info.params.map((p) => p.id)).size, 86);
   assert.deepEqual(info.params.find((p) => p.id === 'glide_time'), {
     id: 'glide_time', name: 'Glide Time', kind: 'real', min: 0, max: 2, defaultValue: 0,
     step: 0.001, skew: 0.4, unit: '', choices: [],
@@ -299,14 +299,13 @@ test('the lowpass filter takes out the highs, more as the cutoff falls', () => {
   assert.ok(closed < open / 4, `roughness ${closed} at 200 Hz, ${open} at 20 kHz`);
 });
 
-test('drive saturates, and stays finite with HQ oversampling', () => {
+test('drive saturates, and stays finite', () => {
   const play = (drive: number) => {
     const s = sineSynth();
     s.set('filter_enable', 1);
     s.set('filter_cutoff', 20000);
     s.set('filter_resonance', 0);
     s.set('drive', drive);
-    s.set('drive_hq', 1);
     s.engine.midi(noteOn, 57, 100);
     return seconds(s.play(0.4).left, 0.1, 0.4);
   };

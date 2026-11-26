@@ -21,7 +21,7 @@ A 3-oscillator wavetable synthesizer with deep modulation
 ### Filter & Distortion
 - Multi-mode filter — Lowpass, Highpass, Bandpass, Notch
 - Selectable 12 dB/oct or 24 dB/oct slope, Butterworth-aligned across a two-stage cascade
-- Pre-filter drive with an optional HQ mode (2× oversampled to suppress aliasing)
+- Pre-filter drive, 2× oversampled to suppress aliasing
 - Live filter-response display
 
 ### Modulation

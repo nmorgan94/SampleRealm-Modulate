@@ -1,6 +1,6 @@
 // Mirrors Source/ui/FilterPanel.h and FilterResponseDisplay.h
 import type { ModulateBackend } from './backend.ts';
-import { at, ChoiceBox, Knob, Label, PanelBox, PillToggle, Toggle, type Rect } from './controls.tsx';
+import { at, ChoiceBox, Knob, Label, PanelBox, Toggle, type Rect } from './controls.tsx';
 import { FilterMode, filterMagnitude } from './filterResponse.ts';
 import { juceHeight } from '@samplerealm/modules/editor/fonts.ts';
 import { useParam } from '@samplerealm/modules/editor/hooks.ts';
@@ -82,7 +82,6 @@ export function FilterPanel({ backend, bounds }: { backend: ModulateBackend; bou
       <ResponseDisplay backend={backend} bounds={{ left: 10, top: 80, width: 240, height: 100 }} enabled={enabled} />
 
       {knob('drive', 'Drive', 15)}
-      <PillToggle backend={backend} id="drive_hq" bounds={{ left: 65, top: 205, width: 20, height: 14 }} text="HQ" enabled={enabled} />
       {knob('filter_cutoff', 'Cutoff', 95)}
       {knob('filter_resonance', 'Resonance', 175)}
     </PanelBox>

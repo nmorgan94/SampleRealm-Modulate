@@ -3,7 +3,6 @@
 <Parameters>
   <PARAM id="coarse_pitch" value="-8.046627044677734e-7"/>
   <PARAM id="drive" value="0.6299999952316284"/>
-  <PARAM id="drive_hq" value="1.0"/>
   <PARAM id="env1_attack" value="4.214000225067139"/>
   <PARAM id="env1_decay" value="0.04400000348687172"/>
   <PARAM id="env1_release" value="2.581000089645386"/>

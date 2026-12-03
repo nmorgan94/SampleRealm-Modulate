@@ -7,7 +7,7 @@ export type ModulationSource = 'lfo' | 'env';
 // As Modulation::Source, where 0 is none
 export const SOURCE_NUMBERS = { lfo: 1, env: 2 } as const;
 
-// As ModulationManager saves it: the range is in the parameter's 0..1 proportion
+// As ModulationManager saves it: the range is in the parameter's 0..1 proportion, and may run past its ends
 export interface Modulation {
   source: ModulationSource;
   index: number;

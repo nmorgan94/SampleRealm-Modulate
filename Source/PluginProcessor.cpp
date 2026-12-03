@@ -186,8 +186,8 @@ void AudioPluginAudioProcessor::reinitialiseStateManagers()
     auto modMatrixState = getOrCreateStateChild(apvts.state, modMatrixStateID);
     auto lfoCurvesState = getOrCreateStateChild(apvts.state, lfoCurvesStateID);
 
-    modulationManager.initialise(modMatrixState, &undoManager);
-    lfoCurveState.initialise(lfoCurvesState, &undoManager);
+    modulationManager.initialise(modMatrixState);
+    lfoCurveState.initialise(lfoCurvesState);
 }
 
 // apvts.replaceState: a preset, Init or a session. Init's state has no ModMatrix or LFOCurves

@@ -3,7 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/ModulateSynth.h"
 
-class LFOCurveState : private juce::ValueTree::Listener
+class LFOCurveState
 {
 public:
     LFOCurveState() = default;
@@ -11,23 +11,9 @@ public:
     // Each edit to the state, but not initialise
     std::function<void()> onEdit;
 
-    ~LFOCurveState() override
+    void initialise(juce::ValueTree treeState)
     {
-        if (state.isValid())
-            state.removeListener(this);
-    }
-    
-    void initialise(juce::ValueTree treeState, juce::UndoManager* treeUndoManager)
-    {
-        if (state.isValid())
-            state.removeListener(this);
-
         state = treeState;
-        undoManager = treeUndoManager;
-
-        if (state.isValid())
-            state.addListener(this);
-
         rebuildSnapshot();
     }
     
@@ -61,27 +47,25 @@ public:
     
     void setCurvePoints(size_t lfoIndex, const std::vector<LfoCurve::Point>& points)
     {
-        if (! state.isValid())
+        LfoCurve::Points kept;
+        kept.count = std::min(points.size(), LfoCurve::maxPoints);
+        std::ranges::copy(std::span(points).first(kept.count), kept.points.begin());
+
+        if (! state.isValid() || kept == snapshot[lfoIndex])
             return;
-        
+
+        auto curveNode = findOrCreateCurve(static_cast<int>(lfoIndex));
+        curveNode.removeAllChildren(nullptr);
+
+        for (const auto& point : kept.view())
         {
-            // The audio thread sees the new curve whole, not point by point
-            const juce::ScopedValueSetter<bool> settingPoints(isSettingPoints, true);
-
-            auto curveNode = findOrCreateCurve(static_cast<int>(lfoIndex));
-
-            curveNode.removeAllChildren(undoManager);
-
-            for (const auto& point : std::span(points).first(std::min(points.size(), LfoCurve::maxPoints)))
-            {
-                juce::ValueTree pointNode(IDs::point);
-                pointNode.setProperty(IDs::x, point.x, undoManager);
-                pointNode.setProperty(IDs::y, point.y, undoManager);
-                curveNode.addChild(pointNode, -1, undoManager);
-            }
+            juce::ValueTree pointNode(IDs::point);
+            pointNode.setProperty(IDs::x, point.x, nullptr);
+            pointNode.setProperty(IDs::y, point.y, nullptr);
+            curveNode.addChild(pointNode, -1, nullptr);
         }
 
-        rebuildSnapshot();
+        edited();
     }
 
     // Safe from the audio thread
@@ -123,16 +107,13 @@ private:
             return curveNode;
         
         curveNode = juce::ValueTree(IDs::curve);
-        curveNode.setProperty(IDs::index, lfoIndex, undoManager);
-        state.addChild(curveNode, -1, undoManager);
+        curveNode.setProperty(IDs::index, lfoIndex, nullptr);
+        state.addChild(curveNode, -1, nullptr);
         return curveNode;
     }
 
     void rebuildSnapshot()
     {
-        if (isSettingPoints)
-            return;
-
         ModulateSynth::Curves curves {};
 
         for (size_t i = 0; i < curves.size(); ++i)
@@ -154,18 +135,10 @@ private:
         if (onEdit)
             onEdit();
     }
-
-    void valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) override { edited(); }
-    void valueTreeChildAdded(juce::ValueTree&, juce::ValueTree&) override { edited(); }
-    void valueTreeChildRemoved(juce::ValueTree&, juce::ValueTree&, int) override { edited(); }
-    void valueTreeChildOrderChanged(juce::ValueTree&, int, int) override { edited(); }
-    void valueTreeParentChanged(juce::ValueTree&) override { edited(); }
     
     juce::ValueTree state;
-    juce::UndoManager* undoManager = nullptr;
     ModulateSynth::Curves snapshot {};
     mutable juce::SpinLock snapshotLock;
-    bool isSettingPoints = false;
     
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LFOCurveState)
 };

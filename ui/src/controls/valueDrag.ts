@@ -19,6 +19,7 @@ export function useValueDrag(backend: ModulateBackend, id: string, valueAt: (e: 
 
   // A value set at once, as typed or reset by a double-click
   const commit = (next: number) => {
+    if (next === value) return;
     state.commit(next);
     onChange?.(next);
   };

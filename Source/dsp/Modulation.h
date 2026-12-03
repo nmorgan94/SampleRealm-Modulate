@@ -5,7 +5,8 @@
 #include <span>
 
 //==============================================================================
-// A parameter's routing from an LFO or envelope. The range is in the parameter's 0..1 proportion
+// A parameter's routing from an LFO or envelope. The range is in the parameter's 0..1 proportion,
+// and may run past its ends, which keeps its depth
 namespace Modulation
 {
     inline constexpr int numSources = 4;
@@ -54,9 +55,11 @@ namespace Modulation
         });
     }
 
-    // The source's value (0..1) scaled into the range
+    // The source's value (0..1) scaled into the part of the range the parameter has
     inline float modulatedProportion(const Assignment& assignment, float sourceValue)
     {
-        return juce::jlimit(0.0f, 1.0f, assignment.minValue + sourceValue * (assignment.maxValue - assignment.minValue));
+        const auto min = juce::jlimit(0.0f, 1.0f, assignment.minValue);
+        const auto max = juce::jlimit(0.0f, 1.0f, assignment.maxValue);
+        return juce::jlimit(0.0f, 1.0f, min + sourceValue * (max - min));
     }
 }

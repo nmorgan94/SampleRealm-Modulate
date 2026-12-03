@@ -83,7 +83,6 @@ private:
     //==============================================================================
     juce::AudioProcessorValueTreeState apvts { *this, nullptr, "Parameters",
                                                createParameterLayout (ParameterSpecs::all, Parameters::versionHint) };
-    juce::UndoManager undoManager;
     ModulationManager modulationManager;
     LFOCurveState lfoCurveState;
     PresetManager presetManager { apvts, createPresetConfig() };

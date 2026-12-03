@@ -10,6 +10,7 @@ import { formatValue, toProportion } from '@samplerealm/modules/editor/params.ts
 import type { ModulateBackend } from '../backend.ts';
 import { bubbleAt } from '../bubble.ts';
 import { layOutBelowLabel } from '../layout.ts';
+import { heardRange } from '../modulation.ts';
 import { parseKnobValue } from '../params.ts';
 import { at, dimmed, LABEL_INSET } from './basics.tsx';
 import { useKnobInput } from './knobInput.ts';
@@ -143,6 +144,7 @@ export function Knob({ backend, id, bounds: area, label, modulatable = false, en
   const controls = modulatable ? modulationControls : null;
   const { value, param, knob, dragging, moving, valueShown, pause, release, move, handlers, aria } = useKnobInput(backend, id, controls?.followValue);
   const modulation = controls?.modulation ?? null;
+  const range = modulation && heardRange(modulation);
   const drawnProportion = useSpring(toProportion(param, value), { immediate: dragging });
   const labelled = label && { ...label, ...layOutBelowLabel(area) };
   const bounds = labelled?.control ?? area;
@@ -183,9 +185,9 @@ export function Knob({ backend, id, bounds: area, label, modulatable = false, en
       >
         <svg className="absolute" style={{ left: (bounds.width - size) / 2, top: (bounds.height - size) / 2 }} width={size} height={size} aria-hidden>
           <KnobGraphic size={size} proportion={drawnProportion} enabled={enabled} />
-          {modulation && modulation.max > modulation.min && (
+          {range && range.max > range.min && (
             <path
-              d={arcPath(centre, centre, arcRadius, rotaryAngle(modulation.min), rotaryAngle(modulation.max))}
+              d={arcPath(centre, centre, arcRadius, rotaryAngle(range.min), rotaryAngle(range.max))}
               stroke="var(--color-accent)"
               strokeOpacity={0.5}
               strokeWidth={trackWidth}

@@ -6,7 +6,7 @@ import { snap, toProportion } from '@samplerealm/modules/editor/params.ts';
 import type { ModulateBackend, Modulation, ModulationSource } from '../backend.ts';
 import { useLiveDraw, useModulation } from '../hooks.ts';
 import { pointIn } from '../layout.ts';
-import { applyDepthChange, modulatedProportion, sourceValue } from '../modulation.ts';
+import { depthOf, modulatedProportion, moveRange, resizeRange, sourceValue } from '../modulation.ts';
 import { at } from './basics.tsx';
 
 const MOD_DRAG_PER_PIXEL = 0.003;
@@ -62,7 +62,7 @@ export function LiveDot({ backend, modulation, size, children, place }: {
 export function useModulationControls(backend: ModulateBackend, id: string) {
   const modulation = useModulation(backend, id);
   const menu = useMenu();
-  const depthDrag = useRef<{ y: number; from: Modulation } | null>(null);
+  const depthDrag = useRef<{ y: number; depth: number } | null>(null);
   const param = backend.param(id);
 
   const clear = () => backend.setModulation(id, null);
@@ -71,19 +71,22 @@ export function useModulationControls(backend: ModulateBackend, id: string) {
     modulation,
     menu: menu.element,
     // Moving the value keeps the range on it
-    followValue: (next: number) => modulation && backend.setModulation(id, applyDepthChange(modulation, toProportion(param, next), 0)),
+    followValue: (next: number) => {
+      const current = backend.getModulation(id);
+      if (current) backend.setModulation(id, moveRange(current, toProportion(param, next)));
+    },
     badgeHandlers: {
       onPointerDown: (e: ReactPointerEvent) => {
         if (e.button !== 0 || !modulation) return;
         e.stopPropagation();
         e.currentTarget.setPointerCapture(e.pointerId);
-        depthDrag.current = { y: e.clientY, from: modulation };
+        depthDrag.current = { y: e.clientY, depth: depthOf(modulation) };
       },
       onPointerMove: (e: ReactPointerEvent) => {
         const start = depthDrag.current;
         if (!start || !modulation) return;
         const base = toProportion(param, snap(param, backend.getValue(id)));
-        backend.setModulation(id, applyDepthChange(start.from, base, (start.y - e.clientY) * MOD_DRAG_PER_PIXEL));
+        backend.setModulation(id, resizeRange(modulation, base, start.depth, (start.y - e.clientY) * MOD_DRAG_PER_PIXEL));
       },
       onPointerUp: () => (depthDrag.current = null),
       onPointerCancel: () => (depthDrag.current = null),

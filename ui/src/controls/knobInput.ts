@@ -121,7 +121,7 @@ export function useKnobInput(backend: ModulateBackend, id: string, onChange?: (v
 
   // Shows the value for a moment, as a drag does
   const move = (next: number) => {
-    if (next !== value) commit(next);
+    commit(next);
     hold();
     release();
   };

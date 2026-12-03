@@ -5,7 +5,7 @@
 #include "Parameters.h"
 #include "dsp/ModulateSynth.h"
 
-class ModulationManager : private juce::ValueTree::Listener
+class ModulationManager
 {
 public:
     using ModulationSource = Modulation::Source;
@@ -16,23 +16,9 @@ public:
     // Each edit to the state, but not initialise
     std::function<void()> onEdit;
 
-    ~ModulationManager() override
+    void initialise(juce::ValueTree treeState)
     {
-        if (state.isValid())
-            state.removeListener(this);
-    }
-
-    void initialise(juce::ValueTree treeState, juce::UndoManager* treeUndoManager)
-    {
-        if (state.isValid())
-            state.removeListener(this);
-
         state = treeState;
-        undoManager = treeUndoManager;
-
-        if (state.isValid())
-            state.addListener(this);
-
         rebuildSnapshot();
     }
     
@@ -45,35 +31,32 @@ public:
             return;
         }
 
-        if (! state.isValid())
+        if (! state.isValid() || assignment == getAssignment(parameterID))
             return;
 
+        auto assignmentNode = findAssignment(parameterID);
+        if (! assignmentNode.isValid())
         {
-            // The audio thread sees the new assignment whole, not property by property
-            const juce::ScopedValueSetter<bool> settingAssignment(isSettingAssignment, true);
-
-            auto assignmentNode = findAssignment(parameterID);
-            if (! assignmentNode.isValid())
-            {
-                assignmentNode = juce::ValueTree(IDs::assignment);
-                assignmentNode.setProperty(IDs::parameterID, parameterID, undoManager);
-                state.addChild(assignmentNode, -1, undoManager);
-            }
-
-            assignmentNode.setProperty(IDs::sourceType, static_cast<int>(assignment.sourceType), undoManager);
-            assignmentNode.setProperty(IDs::sourceIndex, assignment.sourceIndex, undoManager);
-            assignmentNode.setProperty(IDs::minValue, assignment.minValue, undoManager);
-            assignmentNode.setProperty(IDs::maxValue, assignment.maxValue, undoManager);
+            assignmentNode = juce::ValueTree(IDs::assignment);
+            assignmentNode.setProperty(IDs::parameterID, parameterID, nullptr);
+            state.addChild(assignmentNode, -1, nullptr);
         }
 
-        rebuildSnapshot();
+        assignmentNode.setProperty(IDs::sourceType, static_cast<int>(assignment.sourceType), nullptr);
+        assignmentNode.setProperty(IDs::sourceIndex, assignment.sourceIndex, nullptr);
+        assignmentNode.setProperty(IDs::minValue, assignment.minValue, nullptr);
+        assignmentNode.setProperty(IDs::maxValue, assignment.maxValue, nullptr);
+        edited();
     }
 
     void clearAssignment(const juce::String& parameterID)
     {
         auto assignmentNode = findAssignment(parameterID);
-        if (assignmentNode.isValid())
-            state.removeChild(assignmentNode, undoManager);
+        if (! assignmentNode.isValid())
+            return;
+
+        state.removeChild(assignmentNode, nullptr);
+        edited();
     }
     
     ModulationAssignment getAssignment(const juce::String& parameterID) const
@@ -127,13 +110,9 @@ private:
         return {};
     }
 
-    // On the message thread, after direct edits (through the ValueTree::Listener) and
-    // preset loads (through initialise)
+    // On the message thread, after an edit or a preset load (through initialise)
     void rebuildSnapshot()
     {
-        if (isSettingAssignment)
-            return;
-
         ModulateSynth::Assignments assignments {};
 
         if (state.isValid())
@@ -160,16 +139,8 @@ private:
             onEdit();
     }
 
-    void valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) override { edited(); }
-    void valueTreeChildAdded(juce::ValueTree&, juce::ValueTree&) override { edited(); }
-    void valueTreeChildRemoved(juce::ValueTree&, juce::ValueTree&, int) override { edited(); }
-    void valueTreeChildOrderChanged(juce::ValueTree&, int, int) override { edited(); }
-    void valueTreeParentChanged(juce::ValueTree&) override { edited(); }
-
     juce::ValueTree state;
-    juce::UndoManager* undoManager = nullptr;
     ModulateSynth::Assignments snapshot {};
-    bool isSettingAssignment = false;
     mutable juce::SpinLock snapshotLock;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ModulationManager)

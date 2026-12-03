@@ -30,12 +30,12 @@ test('every value is one its parameter can take', () => {
     }
 });
 
-test('modulation targets a parameter from one of the four sources, within 0..1', () => {
+test('modulation targets a parameter from one of the four sources, no further than its whole travel', () => {
   for (const { name, extra } of presets)
     for (const [id, { index, min, max }] of Object.entries(extra.modulation)) {
       param(id);
       assert.ok(index >= 0 && index < NUM_LFOS, `${name}: ${id} source ${index}`);
-      assert.ok(min >= 0 && max <= 1, `${name}: ${id} range ${min}..${max}`);
+      assert.ok(min < max && min >= -1 && max <= 2, `${name}: ${id} range ${min}..${max}`);
     }
 });
 

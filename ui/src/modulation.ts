@@ -1,31 +1,36 @@
 import type { Live, Modulation } from './backend.ts';
 import { clamp01 } from '@samplerealm/modules/editor/params.ts';
 
+// The part of a range the parameter has
+export const heardRange = ({ min, max }: Modulation) => ({ min: clamp01(min), max: clamp01(max) });
+
 // Where in the parameter's range the voices hear it, as in Source/dsp/Modulation.h
-export const modulatedProportion = ({ min, max }: Modulation, sourceValue: number) => clamp01(min + sourceValue * (max - min));
+export const modulatedProportion = (modulation: Modulation, sourceValue: number) => {
+  const { min, max } = heardRange(modulation);
+  return clamp01(min + sourceValue * (max - min));
+};
 
 const DEFAULT_DEPTH = 0.25;
+const MIN_DEPTH = 0.05;
 
-export const makeDefaultRange = (source: Modulation['source'], index: number, base: number): Modulation =>
-  source === 'env'
-    ? { source, index, min: base, max: Math.min(1, base + DEFAULT_DEPTH) }
-    : { source, index, min: clamp01(base - DEFAULT_DEPTH), max: Math.min(1, base + DEFAULT_DEPTH) };
+// A range around the value, or up from it for an envelope
+const withDepth = (modulation: Modulation, base: number, depth: number): Modulation => {
+  const kept = Math.max(MIN_DEPTH, depth);
+  return { ...modulation, min: modulation.source === 'env' ? base : base - kept, max: base + kept };
+};
 
-export const applyDepthChange = (modulation: Modulation, base: number, delta: number): Modulation => {
-  if (modulation.source === 'env') {
-    const roomAbove = Math.max(0, 1 - base);
-    const depth = Math.min(roomAbove, Math.max(Math.min(0.05, roomAbove), modulation.max - modulation.min + delta));
-    return { ...modulation, min: base, max: base + depth };
-  }
+// How far the source moves a control from its value
+export const depthOf = ({ source, min, max }: Modulation) => (source === 'env' ? max - min : (max - min) / 2);
 
-  const depth = Math.min(1, Math.max(0.05, (modulation.max - modulation.min) * 0.5 + delta));
-  const roomBelow = base;
-  const roomAbove = 1 - base;
+export const makeDefaultRange = (source: Modulation['source'], index: number, base: number) =>
+  withDepth({ source, index, min: 0, max: 1 }, base, DEFAULT_DEPTH);
 
-  if (depth <= Math.min(roomBelow, roomAbove)) return { ...modulation, min: base - depth, max: base + depth };
+export const moveRange = (modulation: Modulation, base: number) => withDepth(modulation, base, depthOf(modulation));
 
-  const actual = Math.min(depth, Math.max(roomBelow, roomAbove));
-  return { ...modulation, min: Math.max(0, base - actual), max: Math.min(1, base + actual) };
+// From the depth a drag began with. It grows only as far as there's room to see it
+export const resizeRange = (modulation: Modulation, base: number, startDepth: number, change: number) => {
+  const room = modulation.source === 'env' ? 1 - base : Math.max(base, 1 - base);
+  return withDepth(modulation, base, Math.min(startDepth + change, Math.max(startDepth, room)));
 };
 
 export const sourceValue = (live: Live, { source, index }: Modulation) =>

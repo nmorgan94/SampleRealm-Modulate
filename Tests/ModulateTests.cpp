@@ -171,6 +171,46 @@ TEST_CASE_METHOD (ProcessorFixture, "Editors see a curve's points only up to wha
     CHECK (processor.getLFOCurves()[0].count == LfoCurve::maxPoints);
 }
 
+TEST_CASE_METHOD (ProcessorFixture, "The host hears of each modulation or curve edit once", "[state]")
+{
+    struct : juce::AudioProcessorListener
+    {
+        void audioProcessorParameterChanged (juce::AudioProcessor*, int, float) override {}
+        void audioProcessorChanged (juce::AudioProcessor*, const ChangeDetails& details) override { edits += details.nonParameterStateChanged; }
+
+        int edits = 0;
+    } host;
+
+    processor.addListener (&host);
+
+    auto& modulation = processor.getModulationManager();
+    const Modulation::Assignment assignment { Modulation::Source::LFO, 0, 0.2f, 0.8f };
+
+    modulation.setAssignment ("filter_cutoff", assignment);
+    CHECK (host.edits == 1);
+
+    modulation.setAssignment ("filter_cutoff", assignment);
+    CHECK (host.edits == 1);
+
+    modulation.setAssignment ("filter_cutoff", { Modulation::Source::Envelope, 1, 0.3f, 0.9f });
+    CHECK (host.edits == 2);
+
+    modulation.clearAssignment ("filter_cutoff");
+    CHECK (host.edits == 3);
+
+    const std::vector<LfoCurve::Point> points { { 0.0f, 0.2f }, { 0.5f, 0.9f }, { 1.0f, 0.2f } };
+    processor.setLFOCurvePoints (0, points);
+    CHECK (host.edits == 4);
+
+    processor.setLFOCurvePoints (0, points);
+    CHECK (host.edits == 4);
+
+    processor.setLFOCurvePoints (0, {});
+    CHECK (host.edits == 5);
+
+    processor.removeListener (&host);
+}
+
 TEST_CASE ("Modulated values stay inside their parameter's range", "[dsp][modulation]")
 {
     for (const auto* spec : ParameterSpecs::all)
@@ -185,6 +225,18 @@ TEST_CASE ("Modulated values stay inside their parameter's range", "[dsp][modula
                 CHECK (modulated <= spec->max);
             }
     }
+}
+
+TEST_CASE ("A range past an end sweeps only what the parameter has, without stopping there", "[dsp][modulation]")
+{
+    const auto heard = [] (float min, float max, float sourceValue)
+    {
+        return Modulation::modulatedProportion ({ Modulation::Source::LFO, 0, min, max }, sourceValue);
+    };
+
+    CHECK_THAT (heard (0.8f, 1.2f, 0.5f), WithinAbs (0.9, 1.0e-6));
+    CHECK_THAT (heard (0.8f, 1.2f, 1.0f), WithinAbs (1.0, 1.0e-6));
+    CHECK_THAT (heard (-0.2f, 0.2f, 0.5f), WithinAbs (0.1, 1.0e-6));
 }
 
 TEST_CASE_METHOD (ProcessorFixture, "A waveform changed while a note plays is heard", "[dsp]")

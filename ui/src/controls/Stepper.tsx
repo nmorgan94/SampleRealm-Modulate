@@ -2,6 +2,7 @@ import { juceHeight } from '@samplerealm/modules/editor/fonts.ts';
 import type { Rect } from '@samplerealm/modules/editor/layout.ts';
 import { snap } from '@samplerealm/modules/editor/params.ts';
 import type { ModulateBackend } from '../backend.ts';
+import { heardRange } from '../modulation.ts';
 import { at, dimmed } from './basics.tsx';
 import { Badge, LiveDot, MOD_TARGET, useModulationControls } from './modulationControls.tsx';
 import { useValueDrag } from './valueDrag.ts';
@@ -26,6 +27,7 @@ export function Stepper({ backend, id, bounds, label, showSign = true, enabled =
     controls.followValue
   );
   const { modulation } = controls;
+  const range = modulation && heardRange(modulation);
 
   const badge = { left: bounds.width - 16, top: -1, width: 15, height: 9 };
   const track = { left: 4, top: 1, width: Math.max(1, badge.left - 2 - 4), height: 3 };
@@ -45,12 +47,12 @@ export function Stepper({ backend, id, bounds, label, showSign = true, enabled =
       >
         <span className="flex flex-1 items-center justify-center text-[#808080]" style={{ fontSize: juceHeight(10) }}>{label}</span>
         <span className="flex flex-1 items-center justify-center" style={{ fontSize: juceHeight(12) }}>{`${showSign && shown >= 0 ? '+' : ''}${shown}`}</span>
-        {modulation && (
+        {modulation && range && (
           <>
             <div className="absolute rounded-full bg-black/40" style={at(track)}>
               <div
                 className="absolute h-full rounded-full bg-accent/50"
-                style={{ left: modulation.min * track.width, width: Math.max(1, (modulation.max - modulation.min) * track.width) }}
+                style={{ left: range.min * track.width, width: Math.max(1, (range.max - range.min) * track.width) }}
               />
               <LiveDot backend={backend} modulation={modulation} size={5} place={(proportion) => [proportion * track.width, track.height / 2]}>
                 <div className="absolute inset-0 rounded-full bg-accent/90" />

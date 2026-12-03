@@ -1,18 +1,22 @@
-import { juceHeight } from '@samplerealm/modules/editor/fonts.ts';
+import type { CSSProperties } from 'react';
 import { useParam } from '@samplerealm/modules/editor/hooks.ts';
-import type { Rect } from '@samplerealm/modules/editor/layout.ts';
 import { useMenu, type MenuItem } from '@samplerealm/modules/editor/Menu.tsx';
 import { formatValue, snap } from '@samplerealm/modules/editor/params.ts';
 import type { ModulateBackend } from '../backend.ts';
-import { at, dimmed } from './basics.tsx';
 
 const ARROW_STEPS: Record<string, number> = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
 
-export function ComboBox({ bounds, text, isPlaceholder = false, items, enabled = true, onStep }: {
-  bounds: Rect;
+// As the rest of the editor's words, but a unit keeps its case
+const asShown = (text: string) => (/^\d/.test(text) ? text : text.toLowerCase());
+
+// Where a choice sits, from either side
+export type Place = Pick<CSSProperties, 'left' | 'right' | 'top' | 'maxWidth'>;
+
+// A word that opens a menu
+export function MenuWord({ name, text, place, items, enabled = true, onStep }: {
+  name: string;
   text: string;
-  // Dimmer, as it isn't one of the items
-  isPlaceholder?: boolean;
+  place: Place;
   items: MenuItem[];
   enabled?: boolean;
   // An arrow key, while the menu is closed: 1 for the next item, -1 for the one before
@@ -24,8 +28,9 @@ export function ComboBox({ bounds, text, isPlaceholder = false, items, enabled =
     <>
       <button
         type="button"
-        className="flex cursor-pointer items-center rounded-sm border border-widget-border bg-widget text-left outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-accent"
-        style={{ ...at(bounds), ...dimmed(enabled), fontSize: juceHeight(14) }}
+        className="absolute flex h-5 cursor-pointer items-center gap-1.5 rounded-sm text-fg/80 outline-offset-2 outline-pale hover:text-fg focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-30"
+        style={place}
+        aria-label={`${name}: ${text}`}
         aria-haspopup="menu"
         disabled={!enabled}
         onKeyDown={(e) => {
@@ -40,9 +45,9 @@ export function ComboBox({ bounds, text, isPlaceholder = false, items, enabled =
           menu.open(e.currentTarget, items);
         }}
       >
-        <span className={`flex-1 truncate pl-1.5 ${isPlaceholder ? 'opacity-50' : ''}`}>{text}</span>
-        <svg className="mx-1.25 flex-none" width="10" height="6" viewBox="0 0 10 6" aria-hidden>
-          <path d="M 0 0 L 10 0 L 5 6 Z" fill={enabled ? 'var(--color-accent)' : 'var(--color-dim)'} />
+        <span className="truncate leading-normal">{asShown(text)}</span>
+        <svg className="flex-none opacity-60" width="8" height="5" viewBox="0 0 8 5" aria-hidden>
+          <path d="M1 1l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.2" />
         </svg>
       </button>
       {menu.element}
@@ -50,13 +55,13 @@ export function ComboBox({ bounds, text, isPlaceholder = false, items, enabled =
   );
 }
 
-// A ComboBox on a choice parameter
-export function ChoiceBox({ backend, id, bounds, enabled = true }: { backend: ModulateBackend; id: string; bounds: Rect; enabled?: boolean }) {
+export function Choice({ backend, id, place, enabled }: { backend: ModulateBackend; id: string; place: Place; enabled?: boolean }) {
   const { value, commit, param } = useParam(backend, id);
 
   return (
-    <ComboBox
-      bounds={bounds}
+    <MenuWord
+      name={param.name}
+      place={place}
       enabled={enabled}
       text={formatValue(param, value)}
       items={param.choices.map((choice, index) => ({ kind: 'item', label: choice, ticked: index === value, onSelect: () => commit(index) }))}

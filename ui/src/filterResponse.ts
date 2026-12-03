@@ -39,18 +39,22 @@ const magnitude = ([b0, b1, b2, a1, a2]: Coefficients, frequency: number, sample
   return numerator / denominator;
 };
 
-// The filter's gain at a frequency, for its mode, slope, cutoff and resonance (0..1)
-export function filterMagnitude(mode: number, slope: number, cutoff: number, resonance: number, frequency: number, sampleRate: number) {
+// The filter's gain by frequency, for its mode, slope, cutoff and resonance (0..1)
+export function filterGain(mode: number, slope: number, cutoff: number, resonance: number, sampleRate: number): (frequency: number) => number {
   const f = Math.min(20000, 0.49 * sampleRate, Math.max(20, cutoff));
-  frequency = Math.min(frequency, 0.5 * sampleRate);
   const q = 0.5 + Math.min(1, Math.max(0, resonance)) * 19.5;
   const fourPole = slope === FilterSlope.FourPole && mode !== FilterMode.Notch;
 
-  if (!fourPole) return magnitude(makeCoefficients(mode, sampleRate, f, q), frequency, sampleRate);
+  const stage = (stageQ: number) => {
+    const coefficients = makeCoefficients(mode, sampleRate, f, stageQ);
+    return (frequency: number) => magnitude(coefficients, Math.min(frequency, 0.5 * sampleRate), sampleRate);
+  };
+
+  if (!fourPole) return stage(q);
 
   const bandpass = mode === FilterMode.Bandpass;
-  const q1 = bandpass ? q * BANDPASS_Q_SCALE : BUTTERWORTH_Q1;
-  const q2 = bandpass ? q * BANDPASS_Q_SCALE : BUTTERWORTH_Q2 * (q / NEUTRAL_Q);
+  const first = stage(bandpass ? q * BANDPASS_Q_SCALE : BUTTERWORTH_Q1);
+  const second = stage(bandpass ? q * BANDPASS_Q_SCALE : BUTTERWORTH_Q2 * (q / NEUTRAL_Q));
 
-  return magnitude(makeCoefficients(mode, sampleRate, f, q1), frequency, sampleRate) * magnitude(makeCoefficients(mode, sampleRate, f, q2), frequency, sampleRate);
+  return (frequency) => first(frequency) * second(frequency);
 }

@@ -4,13 +4,18 @@ export * from '@samplerealm/modules/backend.ts';
 
 export type ModulationSource = 'lfo' | 'env';
 
+export interface SourceId {
+  source: ModulationSource;
+  index: number;
+}
+
+export const sourceKey = ({ source, index }: SourceId) => `${source}${index}`;
+
 // As Modulation::Source, where 0 is none
 export const SOURCE_NUMBERS = { lfo: 1, env: 2 } as const;
 
 // As ModulationManager saves it: the range is in the parameter's 0..1 proportion, and may run past its ends
-export interface Modulation {
-  source: ModulationSource;
-  index: number;
+export interface Modulation extends SourceId {
   min: number;
   max: number;
 }
@@ -50,6 +55,12 @@ export interface ModulateBackend extends PluginBackend {
   onCurve(listener: (lfo: number) => void): () => void;
   // Called with the state there is, then when it changes
   onLive(listener: (live: Live) => void): () => void;
+}
+
+// Told of a change to any of them
+export function subscribeAll(backend: ModulateBackend, ids: readonly string[], listener: () => void) {
+  const stops = ids.map((id) => backend.subscribe(id, listener));
+  return () => stops.forEach((stop) => stop());
 }
 
 export const NUM_LFOS = 4;

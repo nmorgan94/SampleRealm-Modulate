@@ -19,7 +19,7 @@ TEST_CASE_METHOD (TestHelpers::ProcessorFixture, "Parameters match the snapshot 
     };
 
     const std::vector<Expected> snapshot {
-        { "master_gain", 1, "Master Gain", "", -24.0f, 6.0f, 0.1f, 1.0f, 0.0f, { "-24.0", "-9.0", "6.0" } },
+        { "master_gain", 1, "Master Gain", "", -24.0f, 6.0f, 0.1f, 1.0f, -9.0f, { "-24.0", "-9.0", "6.0" } },
         { "osc1_enable", 1, "Osc 1 Enable", "", 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, { "Off", "Off", "On" } },
         { "osc1_waveform", 1, "Osc 1 Waveform", "", 0.0f, 20.0f, 1.0f, 1.0f, 0.0f, { "Sine", "Feedback Fm", "Trapezoid" } },
         { "osc1_waveform_b", 1, "Osc 1 Waveform B", "", 0.0f, 20.0f, 1.0f, 1.0f, 0.0f, { "Sine", "Feedback Fm", "Trapezoid" } },
@@ -68,7 +68,7 @@ TEST_CASE_METHOD (TestHelpers::ProcessorFixture, "Parameters match the snapshot 
         { "filter_mode", 1, "Filter Mode", "", 0.0f, 3.0f, 1.0f, 1.0f, 0.0f, { "Lowpass", "Bandpass", "Notch" } },
         { "filter_slope", 1, "Filter Slope", "", 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, { "12 dB", "12 dB", "24 dB" } },
         { "filter_cutoff", 1, "Filter Cutoff", "", 20.0f, 20000.0f, 1.0f, 0.3f, 1000.0f, { "20", "2002", "20000" } },
-        { "filter_resonance", 1, "Filter Resonance", "", 0.0f, 1.0f, 0.01f, 1.0f, 0.5f, { "0.00", "0.50", "1.00" } },
+        { "filter_resonance", 1, "Filter Resonance", "", 0.0f, 1.0f, 0.01f, 1.0f, 0.0f, { "0.00", "0.50", "1.00" } },
         { "drive", 1, "Drive", "", 0.0f, 1.0f, 0.01f, 1.0f, 0.0f, { "0.00", "0.50", "1.00" } },
         { "glide_time", 1, "Glide Time", "", 0.0f, 2.0f, 0.001f, 0.4f, 0.0f, { "0.000", "0.354", "2.000" } },
         { "glide_mode", 1, "Glide Mode", "", 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, { "Time", "Time", "Rate" } },

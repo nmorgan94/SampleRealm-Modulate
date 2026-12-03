@@ -1,40 +1,55 @@
-import type { ModulateBackend } from './backend.ts';
-import { Label, PanelBox } from './controls/basics.tsx';
-import { Knob } from './controls/Knob.tsx';
-import { Stepper } from './controls/Stepper.tsx';
-import { PillToggle } from './controls/Toggle.tsx';
+import { useParam } from '@samplerealm/modules/editor/hooks.ts';
 import type { Rect } from '@samplerealm/modules/editor/layout.ts';
-import { LABEL_HEIGHT } from './layout.ts';
+import type { ModulateBackend } from './backend.ts';
+import { Panel } from './controls/basics.tsx';
+import { NUMBER_HEIGHT, NumberBox } from './controls/NumberBox.tsx';
 
-const STEPPERS = [
-  ['num_voices', 'VOICES'],
-  ['unison_voices', 'UNISON'],
-  ['unison_detune', 'DETUNE'],
-  ['unison_spread', 'SPREAD'],
+const BOX_WIDTH = 95;
+const boxLeft = (column: number) => 13 + 98.5 * column;
+
+const NUMBERS = [
+  ['num_voices', 'voices'],
+  ['unison_voices', 'unison'],
+  ['unison_detune', 'detune'],
+  ['unison_spread', 'spread'],
 ] as const;
+
+// What the glide's time is for, in glide_mode's order
+const GLIDE_PER = ['slide', 'octave'];
+
+function Glide({ backend, bounds }: { backend: ModulateBackend; bounds: Rect }) {
+  const { value, commit } = useParam(backend, 'glide_mode');
+
+  return (
+    <div className="absolute rounded-[7px] bg-well shadow-[inset_0_0_0_1px_var(--color-line)]" style={bounds}>
+      <NumberBox backend={backend} id="glide_time" left={0} top={0} width={150} name="glide" bare />
+      <div className="absolute inset-y-0 right-1 flex items-center" role="group" aria-label="Glide time is per">
+        <span className="mr-1 text-dim">s per</span>
+        {GLIDE_PER.map((per, mode) => (
+          <button
+            key={per}
+            type="button"
+            className={`h-7 cursor-pointer px-1.75 ${value === mode ? 'text-accent' : 'text-dim hover:text-fg'}`}
+            aria-pressed={value === mode}
+            onClick={() => commit(mode)}
+          >
+            {per}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function VoicePanel({ backend, bounds }: { backend: ModulateBackend; bounds: Rect }) {
   return (
-    <PanelBox bounds={bounds}>
-      <Label bounds={{ left: 10, top: 10, width: 100, height: 30 }} text="VOICE" bold size={16} align="left" />
-      {STEPPERS.map(([id, label], i) => (
-        <Stepper key={id} backend={backend} id={id} bounds={{ left: 10, top: 51 + 33 * i, width: 100, height: 20 }} label={label} showSign={false} />
+    <Panel bounds={bounds}>
+      <h2 className="absolute top-3.5 left-3.5 text-xs leading-none font-medium">voice</h2>
+      {NUMBERS.map(([id, name], column) => (
+        <NumberBox key={id} backend={backend} id={id} left={boxLeft(column)} top={42} width={BOX_WIDTH} name={name} />
       ))}
-      <Knob
-        backend={backend}
-        id="coarse_pitch"
-        bounds={{ left: 120, top: 45, width: 130, height: LABEL_HEIGHT + 52 }}
-        label={{ text: 'Pitch' }}
-        modulatable
-      />
-      <Knob
-        backend={backend}
-        id="glide_time"
-        bounds={{ left: 120, top: 112, width: 130, height: LABEL_HEIGHT + 53 }}
-        label={{ text: 'Glide' }}
-        modulatable
-      />
-      <PillToggle backend={backend} id="glide_mode" bounds={{ left: 216, top: 166, width: 32, height: 14 }} text="RATE" />
-    </PanelBox>
+      <NumberBox backend={backend} id="coarse_pitch" left={boxLeft(0)} top={84} width={BOX_WIDTH} name="pitch" />
+      <Glide backend={backend} bounds={{ left: boxLeft(1), top: 84, width: boxLeft(3) + BOX_WIDTH - boxLeft(1), height: NUMBER_HEIGHT }} />
+    </Panel>
   );
 }

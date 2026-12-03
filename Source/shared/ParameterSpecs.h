@@ -32,7 +32,7 @@ namespace ParameterSpecs
     inline constexpr std::array glideModes { "Time", "Rate" };
 
     //==============================================================================
-    inline constexpr Spec masterGain { "master_gain", "Master Gain", Kind::real, -24.0f, 6.0f, 0.0f, 0.1f };
+    inline constexpr Spec masterGain { "master_gain", "Master Gain", Kind::real, -24.0f, 6.0f, -9.0f, 0.1f };
 
     struct Oscillator { Spec enable, waveform, waveformB, morph, gain, pitch, fine; };
 
@@ -107,7 +107,7 @@ namespace ParameterSpecs
     inline constexpr Spec filterMode = choice ("filter_mode", "Filter Mode", filterModes, 0);
     inline constexpr Spec filterSlope = choice ("filter_slope", "Filter Slope", filterSlopes, 0);
     inline constexpr Spec filterCutoff { "filter_cutoff", "Filter Cutoff", Kind::real, 20.0f, 20000.0f, 1000.0f, 1.0f, 0.3f };
-    inline constexpr Spec filterResonance { "filter_resonance", "Filter Resonance", Kind::real, 0.0f, 1.0f, 0.5f, 0.01f };
+    inline constexpr Spec filterResonance { "filter_resonance", "Filter Resonance", Kind::real, 0.0f, 1.0f, 0.0f, 0.01f };
     inline constexpr Spec drive { "drive", "Drive", Kind::real, 0.0f, 1.0f, 0.0f, 0.01f };
 
     inline constexpr Spec glideTime { "glide_time", "Glide Time", Kind::real, 0.0f, 2.0f, 0.0f, 0.001f, 0.4f };

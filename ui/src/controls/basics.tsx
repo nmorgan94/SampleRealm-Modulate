@@ -1,41 +1,48 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { FittedText } from '@samplerealm/modules/editor/controls.tsx';
-import { juceHeight } from '@samplerealm/modules/editor/fonts.ts';
+import { createContext, type CSSProperties, type ReactNode } from 'react';
 import type { Rect } from '@samplerealm/modules/editor/layout.ts';
 
-export const at = ({ left, top, width, height }: Rect): CSSProperties => ({ position: 'absolute', left, top, width, height });
+export const DISABLED_ALPHA = 0.3;
 
-const DISABLED_ALPHA = 0.3;
+// Whether the section round it is switched on
+export const SwitchedContext = createContext(true);
 
-// Dims and blocks a control, as the panels do when their section is off
-export const dimmed = (enabled: boolean): CSSProperties => (enabled ? {} : { opacity: DISABLED_ALPHA, pointerEvents: 'none' });
-
-// A label keeps this far from its sides
-export const LABEL_INSET = 5;
-
-export function PanelBox({ bounds, children }: { bounds: Rect; children: ReactNode }) {
+export function Panel({ bounds, children }: { bounds: Rect; children: ReactNode }) {
   return (
-    <section className="rounded-lg bg-panel shadow-[inset_0_0_0_1px_var(--color-widget)]" style={at(bounds)}>
+    <section className="absolute rounded-xl bg-panel shadow-[inset_0_0_0_1px_var(--color-line)]" style={bounds}>
       {children}
     </section>
   );
 }
 
-export function Label({ bounds, text, bold = false, colour, align = 'center', size = 15, enabled = true }: {
-  bounds: Rect;
-  text: string;
-  bold?: boolean;
-  colour?: string;
-  align?: 'left' | 'center';
-  size?: number;
-  enabled?: boolean;
+// What a section's switch turns off: dimmed, and taking no input
+export function Switched({ on, children }: { on: boolean; children: ReactNode }) {
+  return (
+    <div className="absolute inset-0" style={on ? undefined : { opacity: DISABLED_ALPHA, pointerEvents: 'none' }} {...(on ? {} : { inert: '' })}>
+      <SwitchedContext.Provider value={on}>{children}</SwitchedContext.Provider>
+    </div>
+  );
+}
+
+// Escape, or closing it unchanged, cancels
+export function ValueInput({ openedWith, className, style, onType, onCancel }: {
+  openedWith: string;
+  className: string;
+  style: CSSProperties;
+  onType: (typed: string) => void;
+  onCancel: () => void;
 }) {
   return (
-    <div
-      className={`flex items-center ${align === 'left' ? 'justify-start pl-1.25' : 'justify-center'} ${bold ? 'font-bold' : ''}`}
-      style={{ ...at(bounds), fontSize: juceHeight(size), color: colour, opacity: enabled ? 1 : DISABLED_ALPHA }}
-    >
-      <FittedText text={text} width={bounds.width - 2 * LABEL_INSET} centred={align !== 'left'} />
-    </div>
+    <input
+      className={`absolute border border-input-outline bg-input text-center text-fg outline-none selection:bg-input-highlight focus:border-input-focus ${className}`}
+      style={style}
+      autoFocus
+      defaultValue={openedWith}
+      onFocus={(e) => e.currentTarget.select()}
+      onBlur={(e) => (e.currentTarget.value === openedWith ? onCancel() : onType(e.currentTarget.value))}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') e.currentTarget.value = openedWith;
+        if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+      }}
+    />
   );
 }

@@ -4,7 +4,8 @@ import { qwertyLabel } from '@samplerealm/modules/demo/qwerty.ts';
 const BLACK_SEMITONES = new Set([1, 3, 6, 8, 10]);
 const isBlack = (note: number) => BLACK_SEMITONES.has(note % 12);
 
-const KEY = 'absolute top-0 flex items-end justify-center rounded-b-md border text-2xs text-dim';
+const PRESSED = 'bg-[#00ff41]';
+const KEY = 'absolute top-0 flex items-end justify-center rounded-b-md border text-2xs text-[#666]';
 
 const noteAt = (x: number, y: number) => {
   const note = (document.elementFromPoint(x, y) as HTMLElement | null)?.dataset.note;
@@ -59,7 +60,7 @@ export function Keyboard({ lowNote, numKeys, active, onNoteOn, onNoteOff }: Keyb
         <div
           key={note}
           data-note={note}
-          className={`${KEY} bottom-0 border-background pb-1.5 ${active.has(note) ? 'bg-accent' : 'bg-fg'}`}
+          className={`${KEY} bottom-0 border-black pb-1.5 ${active.has(note) ? PRESSED : 'bg-white'}`}
           style={{ left: `${i * whiteWidth}%`, width: `${whiteWidth}%` }}
         >
           <span className="pointer-events-none max-[480px]:hidden">{qwertyLabel(note - lowNote)}</span>
@@ -71,7 +72,7 @@ export function Keyboard({ lowNote, numKeys, active, onNoteOn, onNoteOff }: Keyb
           <div
             key={note}
             data-note={note}
-            className={`${KEY} z-1 h-3/5 border-widget-border pb-1 ${active.has(note) ? 'bg-accent' : 'bg-panel'}`}
+            className={`${KEY} z-1 h-3/5 border-[#3a3a3a] pb-1 ${active.has(note) ? PRESSED : 'bg-[#1a1a1a]'}`}
             style={{ left: `${(whitesBefore - 0.3) * whiteWidth}%`, width: `${whiteWidth * 0.6}%` }}
           >
             <span className="pointer-events-none max-[480px]:hidden">{qwertyLabel(note - lowNote)}</span>

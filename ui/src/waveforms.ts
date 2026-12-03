@@ -1,4 +1,4 @@
-// Mirrors Source/dsp/WavetableGenerator.h, for the oscillator displays
+// Mirrors Source/dsp/WavetableGenerator.h, for the oscillator displays and the picture
 export const WAVETABLE_SIZE = 2048;
 
 const f = Math.fround;
@@ -88,3 +88,13 @@ const GENERATORS: readonly ((size: number) => Float32Array)[] = [
 export const NUM_WAVEFORMS = GENERATORS.length;
 
 export const generateWavetable = (type: number, size = WAVETABLE_SIZE) => GENERATORS[type]!(size);
+
+// What's made from a waveform, made once
+export function perWaveform<T extends object | string>(make: (waveform: number) => T) {
+  const made = new Map<number, T>();
+  return (waveform: number) => {
+    const found = made.get(waveform) ?? make(waveform);
+    made.set(waveform, found);
+    return found;
+  };
+}

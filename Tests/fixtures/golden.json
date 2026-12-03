@@ -6,7 +6,7 @@
     {
       "name": "Defaults chord",
       "blocks": 300,
-      "params": {},
+      "params": {"filter_resonance": 0.5, "master_gain": 0},
       "modulation": [],
       "curves": [],
       "notes": [
@@ -102,7 +102,7 @@
     {
       "name": "Morphing oscillators into a driven bandpass, gliding on one voice",
       "blocks": 320,
-      "params": {"osc1_waveform": 1, "osc1_waveform_b": 6, "osc2_enable": 1, "osc2_waveform": 3, "osc2_waveform_b": 9, "osc2_pitch": 7, "osc2_fine": 12, "osc3_enable": 1, "osc3_waveform": 11, "osc3_waveform_b": 19, "osc3_pitch": -12, "osc3_gain": 0.4, "coarse_pitch": -2.5, "num_voices": 1, "glide_time": 0.15, "filter_mode": 2, "filter_slope": 1, "filter_cutoff": 1500, "filter_resonance": 0.3, "drive": 0.6, "lfo1_rate": 3, "env1_release": 0.5, "env2_attack": 0.2, "env2_decay": 0.5, "env2_sustain": 0.3, "env2_release": 0.4},
+      "params": {"osc1_waveform": 1, "osc1_waveform_b": 6, "osc2_enable": 1, "osc2_waveform": 3, "osc2_waveform_b": 9, "osc2_pitch": 7, "osc2_fine": 12, "osc3_enable": 1, "osc3_waveform": 11, "osc3_waveform_b": 19, "osc3_pitch": -12, "osc3_gain": 0.4, "coarse_pitch": -2.5, "num_voices": 1, "glide_time": 0.15, "filter_mode": 2, "filter_slope": 1, "filter_cutoff": 1500, "filter_resonance": 0.3, "drive": 0.6, "lfo1_rate": 3, "env1_release": 0.5, "env2_attack": 0.2, "env2_decay": 0.5, "env2_sustain": 0.3, "env2_release": 0.4, "master_gain": 0},
       "modulation": [
         {"param": "osc1_morph", "source": "lfo", "index": 0, "min": 0.1, "max": 0.9},
         {"param": "osc2_morph", "source": "lfo", "index": 0, "min": 0.0, "max": 1.0},
@@ -201,7 +201,7 @@
     {
       "name": "A synced LFO on gain and a drawn LFO on resonance",
       "blocks": 300,
-      "params": {"osc1_waveform": 2, "lfo1_mode": 1, "lfo1_sync": 1, "lfo1_sync_rate": 3, "lfo2_rate": 5, "lfo2_tension": 0.8, "filter_cutoff": 3000, "master_gain": -3},
+      "params": {"osc1_waveform": 2, "lfo1_mode": 1, "lfo1_sync": 1, "lfo1_sync_rate": 3, "lfo2_rate": 5, "lfo2_tension": 0.8, "filter_cutoff": 3000, "master_gain": -3, "filter_resonance": 0.5},
       "modulation": [
         {"param": "osc1_gain", "source": "lfo", "index": 0, "min": 0.2, "max": 0.9},
         {"param": "filter_resonance", "source": "lfo", "index": 1, "min": 0.1, "max": 0.7}
@@ -296,7 +296,7 @@
     {
       "name": "Lowpass, 12 dB, no drive, with an LFO sweeping the cutoff",
       "blocks": 64,
-      "params": {"osc1_waveform": 1, "filter_mode": 0, "filter_slope": 0, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.0},
+      "params": {"osc1_waveform": 1, "filter_mode": 0, "filter_slope": 0, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.0, "master_gain": 0},
       "modulation": [
         {"param": "filter_cutoff", "source": "lfo", "index": 0, "min": 0.2, "max": 0.8}
       ],
@@ -329,7 +329,7 @@
     {
       "name": "Lowpass, 24 dB, drive, with an LFO sweeping the cutoff",
       "blocks": 64,
-      "params": {"osc1_waveform": 1, "filter_mode": 0, "filter_slope": 1, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.7},
+      "params": {"osc1_waveform": 1, "filter_mode": 0, "filter_slope": 1, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.7, "master_gain": 0},
       "modulation": [
         {"param": "filter_cutoff", "source": "lfo", "index": 0, "min": 0.2, "max": 0.8}
       ],
@@ -362,7 +362,7 @@
     {
       "name": "Highpass, 12 dB, no drive, with an LFO sweeping the cutoff",
       "blocks": 64,
-      "params": {"osc1_waveform": 1, "filter_mode": 1, "filter_slope": 0, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.0},
+      "params": {"osc1_waveform": 1, "filter_mode": 1, "filter_slope": 0, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.0, "master_gain": 0},
       "modulation": [
         {"param": "filter_cutoff", "source": "lfo", "index": 0, "min": 0.2, "max": 0.8}
       ],
@@ -395,7 +395,7 @@
     {
       "name": "Highpass, 24 dB, drive, with an LFO sweeping the cutoff",
       "blocks": 64,
-      "params": {"osc1_waveform": 1, "filter_mode": 1, "filter_slope": 1, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.7},
+      "params": {"osc1_waveform": 1, "filter_mode": 1, "filter_slope": 1, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.7, "master_gain": 0},
       "modulation": [
         {"param": "filter_cutoff", "source": "lfo", "index": 0, "min": 0.2, "max": 0.8}
       ],
@@ -428,7 +428,7 @@
     {
       "name": "Bandpass, 12 dB, no drive, with an LFO sweeping the cutoff",
       "blocks": 64,
-      "params": {"osc1_waveform": 1, "filter_mode": 2, "filter_slope": 0, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.0},
+      "params": {"osc1_waveform": 1, "filter_mode": 2, "filter_slope": 0, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.0, "master_gain": 0},
       "modulation": [
         {"param": "filter_cutoff", "source": "lfo", "index": 0, "min": 0.2, "max": 0.8}
       ],
@@ -461,7 +461,7 @@
     {
       "name": "Bandpass, 24 dB, drive, with an LFO sweeping the cutoff",
       "blocks": 64,
-      "params": {"osc1_waveform": 1, "filter_mode": 2, "filter_slope": 1, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.7},
+      "params": {"osc1_waveform": 1, "filter_mode": 2, "filter_slope": 1, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.7, "master_gain": 0},
       "modulation": [
         {"param": "filter_cutoff", "source": "lfo", "index": 0, "min": 0.2, "max": 0.8}
       ],
@@ -494,7 +494,7 @@
     {
       "name": "Notch, 12 dB, no drive, with an LFO sweeping the cutoff",
       "blocks": 64,
-      "params": {"osc1_waveform": 1, "filter_mode": 3, "filter_slope": 0, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.0},
+      "params": {"osc1_waveform": 1, "filter_mode": 3, "filter_slope": 0, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.0, "master_gain": 0},
       "modulation": [
         {"param": "filter_cutoff", "source": "lfo", "index": 0, "min": 0.2, "max": 0.8}
       ],
@@ -527,7 +527,7 @@
     {
       "name": "Notch, 24 dB, drive, with an LFO sweeping the cutoff",
       "blocks": 64,
-      "params": {"osc1_waveform": 1, "filter_mode": 3, "filter_slope": 1, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.7},
+      "params": {"osc1_waveform": 1, "filter_mode": 3, "filter_slope": 1, "filter_cutoff": 1000, "filter_resonance": 0.3, "lfo1_rate": 2, "drive": 0.7, "master_gain": 0},
       "modulation": [
         {"param": "filter_cutoff", "source": "lfo", "index": 0, "min": 0.2, "max": 0.8}
       ],

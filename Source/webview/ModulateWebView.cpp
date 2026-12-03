@@ -4,10 +4,10 @@
 namespace
 {
     // As EDITOR_WIDTH and EDITOR_HEIGHT in ui/src/layout.ts
-    constexpr int editorWidth = 900, editorHeight = 600;
+    constexpr int editorWidth = 1040, editorHeight = 660;
 
     // As --color-background in ui/src/styles.css
-    const juce::Colour editorBackground { 0xff000000 };
+    const juce::Colour editorBackground { 0xff060707 };
 
     // { "filter_cutoff": { source: "lfo", index, min, max }, ... }, for the assigned parameters
     juce::var toVar (const ModulateSynth::Assignments& assignments)

@@ -171,7 +171,7 @@ function Demo() {
       {status === 'ready' && !midi && 'requestMIDIAccess' in navigator && (
         <button
           type="button"
-          className="mt-2.5 h-7 cursor-pointer rounded-sm border border-widget-border bg-widget px-2 font-display text-xs hover:text-accent"
+          className="mt-2.5 h-7 cursor-pointer rounded-sm border border-line-strong bg-widget px-2 font-display text-xs hover:text-accent"
           onClick={connectMidi}
         >
           Use a MIDI keyboard

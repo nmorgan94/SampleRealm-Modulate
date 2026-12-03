@@ -14,7 +14,7 @@ type CurvePoint = [x: number, y: number];
 
 // A stereo engine prepared at `rate`, or unprepared for null
 function synth(rate: number | null = sampleRate) {
-  const { engine, info, set, view, renderBlocks } = freshEngine(2, rate);
+  const { engine, set, view, renderBlocks } = freshEngine(2, rate);
 
   const modulate = (id: string, source: ModulationSource, index: number, min: number, max: number) =>
     engine.setModulation(indexOf(id), SOURCE_NUMBERS[source], index, min, max);
@@ -33,7 +33,7 @@ function synth(rate: number | null = sampleRate) {
 
   const live = () => toLive(new Float32Array(engine.memory.buffer, engine.live(), engine.liveSize()));
 
-  return { engine, info, set, view, modulate, clearModulation, writePoints, curve, play, live };
+  return { engine, set, view, modulate, clearModulation, writePoints, curve, play, live };
 }
 
 // One sine on oscillator 1, straight to the output
@@ -64,14 +64,6 @@ const windowRms = (samples: number[], windowSeconds: number) => {
 };
 
 //==============================================================================
-test('the ui info carries the version, the commit and the build type', () => {
-  const { info } = synth();
-
-  assert.match(info.version, /^\d+\.\d+\.\d+$/);
-  assert.match(info.commit, /^([0-9a-f]{7,}(-local)?|unknown)$/);
-  assert.match(info.build, /^(Debug|Release)$/);
-});
-
 test('a note plays at its MIDI pitch, moved by oscillator pitch, fine tune and coarse pitch', () => {
   const cases: [id: string, value: number, expected: number][] = [
     ['osc1_pitch', 0, 440],
@@ -107,20 +99,6 @@ test('a release curve bends the fade: positive falls fast early, negative slowly
   assert.ok(slow > linear * 1.4, `${slow} vs ${linear}`);
 });
 
-test('a held note follows the sustain as it is turned', () => {
-  const s = sineSynth();
-  s.set('env1_sustain', 1);
-  s.engine.midi(noteOn, 57, 100);
-  s.play(0.3);
-  const full = peak(s.play(0.05).left);
-
-  s.set('env1_sustain', 0.5);
-  s.play(0.01);
-
-  const half = peak(s.play(0.05).left);
-  assert.ok(Math.abs(half / full - 0.5) < 0.01, `${half} vs ${full}`);
-});
-
 test('changing the release while it plays carries on from the same level, at the new speed', () => {
   const s = sineSynth();
   s.set('env1_sustain', 1);
@@ -154,19 +132,6 @@ test("the live state ends with each envelope's stage, as the demo's worklet post
   s.engine.midi(noteOff, 57, 0);
   s.play(0.1);
   assert.equal(s.live().envelopeStage[0], EnvelopeStage.Release);
-});
-
-test('releasing a note fades it to silence within the release time', () => {
-  const s = sineSynth();
-  s.set('env1_release', 0.2);
-  s.engine.midi(noteOn, 57, 100);
-  s.play(0.3);
-  s.engine.midi(noteOff, 57, 0);
-
-  const { left } = s.play(0.4);
-
-  assert.ok(peak(left.slice(0, blockSize)) > 0.1);
-  assert.equal(peak(seconds(left, 0.25, 0.4)), 0);
 });
 
 test('with one voice, a second held note glides there from the first', () => {

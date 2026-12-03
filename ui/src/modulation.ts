@@ -1,5 +1,5 @@
-import type { Live, Modulation } from './backend.ts';
-import { clamp01 } from '@samplerealm/modules/editor/params.ts';
+import { clamp01, toProportion } from '@samplerealm/modules/editor/params.ts';
+import type { Live, ModulateBackend, Modulation } from './backend.ts';
 
 // The part of a range the parameter has
 export const heardRange = ({ min, max }: Modulation) => ({ min: clamp01(min), max: clamp01(max) });
@@ -35,3 +35,9 @@ export const resizeRange = (modulation: Modulation, base: number, startDepth: nu
 
 export const sourceValue = (live: Live, { source, index }: Modulation) =>
   (source === 'lfo' ? live.lfoValue[index] : live.envelopeLevel[index]) ?? 0;
+
+// Where a parameter is in its range as the voices hear it
+export const heardProportion = (backend: ModulateBackend, id: string, live: Live | null) => {
+  const modulation = backend.getModulation(id);
+  return modulation && live ? modulatedProportion(modulation, sourceValue(live, modulation)) : toProportion(backend.param(id), backend.getValue(id));
+};

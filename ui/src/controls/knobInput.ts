@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { fromProportion, nudged, toProportion } from '@samplerealm/modules/editor/params.ts';
+import { useParam } from '@samplerealm/modules/editor/hooks.ts';
+import { formatValue, fromProportion, nudged, toProportion } from '@samplerealm/modules/editor/params.ts';
 import type { ModulateBackend, ParamInfo } from '../backend.ts';
-import { useValueDrag, type Drag } from './valueDrag.ts';
+import { parseKnobValue } from '../params.ts';
 
 const PIXELS_FOR_FULL_DRAG = 250;
+// Few values are nearer each other than that
+const MAX_PIXELS_PER_STEP = 10;
 // With Cmd or Ctrl held, a drag moves the knob this much of its usual distance
 const FINE_DRAG = 0.1;
 
@@ -45,24 +48,47 @@ function useValueShown(moving: boolean) {
   return { shown: moving || held, hold, release, pause };
 }
 
-// Each move from the last, so holding or letting go of the fine key doesn't jump
-const rotaryValueAt = (e: ReactPointerEvent, drag: Drag, param: ParamInfo) => {
-  const moved = e.clientX - drag.x - (e.clientY - drag.y);
-  drag.proportion += (moved * (e.metaKey || e.ctrlKey ? FINE_DRAG : 1)) / PIXELS_FOR_FULL_DRAG;
-  drag.x = e.clientX;
-  drag.y = e.clientY;
-  return fromProportion(param, drag.proportion);
-};
+const pixelsForFullDrag = (param: ParamInfo) =>
+  param.kind === 'real' ? PIXELS_FOR_FULL_DRAG : Math.min(PIXELS_FOR_FULL_DRAG, (param.max - param.min) * MAX_PIXELS_PER_STEP);
 
-// A drag, the mouse wheel, and a double-click or Alt+click back to the default
+// A drag, the mouse wheel, a typed value, and a double-click or Alt+click back to the default
 export function useKnobInput(backend: ModulateBackend, id: string, onChange?: (value: number) => void) {
-  const state = useValueDrag(backend, id, rotaryValueAt, onChange);
-  const { value, set, param, commit, dragging, handlers } = state;
+  const state = useParam(backend, id);
+  const { value, param } = state;
   const knob = useRef<HTMLDivElement>(null);
+  // Where the pointer last was, and the control's position, which may be past an end
+  const drag = useRef<{ x: number; y: number; proportion: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  // What the typing box opened with, while it's open
+  const [openedWith, setOpenedWith] = useState<string | null>(null);
   // Scrolling not yet worth a step, and the value it has reached while its gesture is open
   const wheel = useRef<{ notches: number; value?: number; timer?: number }>({ notches: 0 });
   const [scrolling, setScrolling] = useState(false);
-  const { shown: valueShown, hold, release, pause } = useValueShown(dragging || scrolling);
+  const [hovered, setHovered] = useState(false);
+  const { shown, hold, release, pause } = useValueShown(dragging || scrolling);
+  const text = formatValue(param, value);
+
+  const set = (next: number) => {
+    state.set(next);
+    onChange?.(next);
+  };
+
+  // Set at once, and shown for a moment, as a drag does
+  const move = (next: number) => {
+    if (next !== value) {
+      state.commit(next);
+      onChange?.(next);
+    }
+    hold();
+    release();
+  };
+
+  const endDrag = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    setDragging(false);
+    backend.endGesture(id);
+  };
 
   const endWheel = () => {
     const { timer, value: reached } = wheel.current;
@@ -119,30 +145,66 @@ export function useKnobInput(backend: ModulateBackend, id: string, onChange?: (v
     [backend, id]
   );
 
-  // Shows the value for a moment, as a drag does
-  const move = (next: number) => {
-    commit(next);
-    hold();
-    release();
-  };
-
   return {
-    ...state,
+    value,
+    param,
+    text,
     knob,
-    moving: dragging || scrolling,
-    valueShown,
-    pause,
-    release,
-    move,
+    dragging,
+    valueShown: shown || hovered,
+    openTyping: () => {
+      pause();
+      setOpenedWith(text);
+    },
+    // For ValueInput, while it's open
+    typing: openedWith === null ? null : {
+      openedWith,
+      onType: (typed: string) => {
+        setOpenedWith(null);
+        // Anything but a value leaves it as it is
+        move(parseKnobValue(param, typed) ?? value);
+      },
+      onCancel: () => {
+        setOpenedWith(null);
+        release();
+      },
+    },
+    aria: {
+      'aria-label': param.name,
+      'aria-valuemin': param.min,
+      'aria-valuemax': param.max,
+      'aria-valuenow': value,
+      'aria-valuetext': text,
+    },
     handlers: {
-      ...handlers,
       onPointerDown: (e: ReactPointerEvent) => {
         if (e.button !== 0) return;
         endWheel();
-        if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) move(param.defaultValue);
-        else handlers.onPointerDown(e);
+        if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+          move(param.defaultValue);
+          return;
+        }
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { x: e.clientX, y: e.clientY, proportion: toProportion(param, value) };
+        setDragging(true);
+        backend.beginGesture(id);
       },
+      // Each move from the last, so holding or letting go of the fine key doesn't jump
+      onPointerMove: (e: ReactPointerEvent) => {
+        const last = drag.current;
+        if (!last) return;
+        const moved = e.clientX - last.x - (e.clientY - last.y);
+        last.proportion += (moved * (e.metaKey || e.ctrlKey ? FINE_DRAG : 1)) / pixelsForFullDrag(param);
+        last.x = e.clientX;
+        last.y = e.clientY;
+        const next = fromProportion(param, last.proportion);
+        if (next !== value) set(next);
+      },
+      onPointerUp: endDrag,
+      onPointerCancel: endDrag,
       onDoubleClick: () => move(param.defaultValue),
+      onPointerEnter: () => setHovered(true),
+      onPointerLeave: () => setHovered(false),
     },
   };
 }

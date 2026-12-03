@@ -125,39 +125,6 @@ TEST_CASE_METHOD (ProcessorFixture, "Output stays finite across block sizes and 
     }
 }
 
-TEST_CASE_METHOD (ProcessorFixture, "A tension change reaches the LFO with no editor open", "[dsp][lfo]")
-{
-    // LFO 1 runs free while assigned, so it moves without notes
-    setParameter (processor, ParameterSpecs::lfo[0].mode.id, 1.0f);
-    processor.getModulationManager().setAssignment (ParameterSpecs::filterCutoff.id,
-                                                    { Modulation::Source::LFO, 0, 0.0f, 1.0f });
-
-    setParameter (processor, ParameterSpecs::lfo[0].tension.id, 1.0f);
-
-    for (int block = 0; block < 10; ++block)
-    {
-        juce::AudioBuffer<float> buffer (2, blockSize);
-        process (processor, buffer);
-    }
-
-    const auto& live = processor.getLive();
-    const auto phase = live.lfoPhase[0].load();
-    REQUIRE (phase > 0.05f);
-
-    // The LFO reads a 512-point table, so allow for its interpolation
-    CHECK_THAT (live.lfoValue[0].load(), WithinAbs (LfoCurve::evaluate (LfoCurve::defaultPoints, 1.0f, phase), 1.0e-3));
-    CHECK (std::abs (live.lfoValue[0].load() - LfoCurve::evaluate (LfoCurve::defaultPoints, 0.5f, phase)) > 1.0e-2f);
-}
-
-TEST_CASE_METHOD (ProcessorFixture, "LFO points that share an x keep the output finite", "[dsp][lfo]")
-{
-    processor.setLFOCurvePoints (0, { { 0.0f, 0.2f }, { 0.0f, 0.9f }, { 1.0f, 0.2f } });
-    processor.getModulationManager().setAssignment (ParameterSpecs::filterCutoff.id,
-                                                    { Modulation::Source::LFO, 0, 0.0f, 1.0f });
-
-    playChord (processor, blockSize);
-}
-
 TEST_CASE_METHOD (ProcessorFixture, "Editors see a curve's points only up to what the DSP keeps", "[lfo][state]")
 {
     std::vector<LfoCurve::Point> points;

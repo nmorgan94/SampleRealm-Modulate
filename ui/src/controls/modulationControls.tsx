@@ -1,64 +1,36 @@
-import { createContext, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { juceHeight } from '@samplerealm/modules/editor/fonts.ts';
-import type { Rect } from '@samplerealm/modules/editor/layout.ts';
+import { createContext, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { useMenu } from '@samplerealm/modules/editor/Menu.tsx';
 import { snap, toProportion } from '@samplerealm/modules/editor/params.ts';
-import type { ModulateBackend, Modulation, ModulationSource } from '../backend.ts';
-import { useLiveDraw, useModulation } from '../hooks.ts';
+import { sourceKey, type ModulateBackend, type Modulation, type SourceId } from '../backend.ts';
+import { useModulation } from '../hooks.ts';
 import { pointIn } from '../layout.ts';
+import { useLiveDot } from '../LiveLayer.tsx';
 import { depthOf, modulatedProportion, moveRange, resizeRange, sourceValue } from '../modulation.ts';
-import { at } from './basics.tsx';
 
 const MOD_DRAG_PER_PIXEL = 0.003;
 
-// Dragging an LFO or envelope tab onto a control assigns it
-export interface ModulationDrag {
-  start(source: ModulationSource, index: number, e: ReactPointerEvent): void;
+export interface SourceHandling {
+  // Carries a source to the control it's dropped on
+  drag(source: SourceId, e: ReactPointerEvent): void;
+  // Lights what a source moves. Null for none
+  light(source: SourceId | null): void;
 }
 
-export const ModulationDragContext = createContext<ModulationDrag | null>(null);
+export const SourceContext = createContext<SourceHandling | null>(null);
 
 export const MOD_TARGET = 'data-mod-target';
 
-const badgeText = ({ source, index }: Modulation) => `${source === 'lfo' ? 'L' : 'E'}${index + 1}`;
+export const sourceText = ({ source, index }: SourceId) => `${source === 'lfo' ? 'l' : 'e'}${index + 1}`;
 
-export function Badge({ rect, modulation }: { rect: Rect; modulation: Modulation }) {
-  return (
-    <div className="flex items-center justify-center rounded-xs bg-widget text-accent" style={{ ...at(rect), fontSize: juceHeight(9) }}>
-      {badgeText(modulation)}
-    </div>
-  );
-}
+// Where the modulation is now. place gives its centre for a proportion of the control's range
+export const useModulationDot = (
+  element: RefObject<HTMLElement>,
+  modulation: Modulation | null,
+  size: number,
+  place: (proportion: number) => readonly [x: number, y: number]
+) => useLiveDot(element, size, (live) => modulation && place(modulatedProportion(modulation, sourceValue(live, modulation))));
 
-// Where the modulation is now, moved as a layer. place gives its centre for a proportion of the control's range
-export function LiveDot({ backend, modulation, size, children, place }: {
-  backend: ModulateBackend;
-  modulation: Modulation;
-  size: number;
-  children: ReactNode;
-  place: (proportion: number) => readonly [x: number, y: number];
-}) {
-  const dot = useRef<HTMLDivElement>(null);
-
-  useLiveDraw(backend, true, (live) => {
-    if (!dot.current) return;
-    const [x, y] = place(modulatedProportion(modulation, sourceValue(live, modulation)));
-    dot.current.style.transform = `translate(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px)`;
-    dot.current.style.visibility = 'visible';
-  });
-
-  return (
-    <div
-      ref={dot}
-      className="pointer-events-none absolute top-0 left-0 flex items-center justify-center rounded-full will-change-transform"
-      style={{ width: size, height: size, visibility: 'hidden' }}
-    >
-      {children}
-    </div>
-  );
-}
-
-// The badge drag and the Clear Assignment menu, which knobs and steppers share
+// The depth drag and the Clear Assignment menu, which knobs and number boxes share
 export function useModulationControls(backend: ModulateBackend, id: string) {
   const modulation = useModulation(backend, id);
   const menu = useMenu();
@@ -75,7 +47,8 @@ export function useModulationControls(backend: ModulateBackend, id: string) {
       const current = backend.getModulation(id);
       if (current) backend.setModulation(id, moveRange(current, toProportion(param, next)));
     },
-    badgeHandlers: {
+    targetProps: { [MOD_TARGET]: id, 'data-mod-source': modulation ? sourceKey(modulation) : undefined },
+    depthHandlers: {
       onPointerDown: (e: ReactPointerEvent) => {
         if (e.button !== 0 || !modulation) return;
         e.stopPropagation();

@@ -1,31 +1,32 @@
 @theme static {
-  --color-background: #000000;
-  --color-panel: #1a1a1a;
-  --color-widget: #2a2a2a;
-  --color-widget-border: #3a3a3a;
-  --color-display: #0a0a0a;
-  --color-accent: #00ff41;
-  --color-title: #00ff00;
-  --color-dim: #666666;
-  --color-fg: #ffffff;
+  --color-background: #060707;
+  --color-fg: #e6efe9;
+  --color-dim: rgb(230 239 233 / 0.56);
+  --color-line: rgb(230 239 233 / 0.11);
+  --color-line-strong: rgb(230 239 233 / 0.3);
+  --color-panel: rgb(230 239 233 / 0.028);
+  --color-well: rgb(0 0 0 / 0.22);
+  --color-accent: #5df2a0;
+  --color-pale: #d3ffe4;
 
   /* For the shared header, menu and overlays */
+  --color-widget: #0e1413;
   --color-header: transparent;
+  --color-title: var(--color-fg);
   --color-menu: var(--color-widget);
   --color-menu-header: var(--color-accent);
-  --color-menu-highlight: color-mix(in oklab, var(--color-accent) 20%, transparent);
-  --color-menu-highlight-text: var(--color-accent);
-  --color-overlay-dim: color-mix(in oklab, var(--color-background) 60%, transparent);
-  --color-overlay-panel: var(--color-panel);
-  --color-overlay-outline: var(--color-accent);
+  --color-menu-highlight: color-mix(in oklab, var(--color-accent) 16%, transparent);
+  --color-menu-highlight-text: var(--color-pale);
+  --color-overlay-dim: color-mix(in oklab, var(--color-background) 70%, transparent);
+  --color-overlay-panel: var(--color-widget);
+  --color-overlay-outline: var(--color-line-strong);
   --color-input: var(--color-background);
-  --color-input-outline: var(--color-widget-border);
+  --color-input-outline: var(--color-line-strong);
   --color-input-focus: var(--color-accent);
   --color-input-highlight: color-mix(in oklab, var(--color-accent) 30%, transparent);
-  --color-scrollbar: var(--color-widget-border);
+  --color-scrollbar: var(--color-line-strong);
 
   /* For the shared LevelMeter */
-  --color-line: #303030;
   --color-thumb: var(--color-accent);
   --color-clip: #ff3d4a;
 
@@ -41,4 +42,44 @@
 body {
   font-family: var(--font-display);
   color: var(--color-fg);
+}
+
+.editor-ground {
+  background: radial-gradient(1100px 640px at 47% 30%, #0f1614 0%, #090b0b 56%, var(--color-background) 100%);
+}
+
+/* Rings round what a source can be dropped on, what it's over, and what the one pointed at moves */
+[data-mod-target]::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 99px;
+  border: 1px dashed color-mix(in oklab, var(--color-pale) 28%, transparent);
+  pointer-events: none;
+  display: none;
+}
+
+[data-mod-target][role='spinbutton']::before {
+  inset: -4px;
+  border-radius: 10px;
+}
+
+[data-assigning] [data-mod-target]::before {
+  display: block;
+}
+
+[data-assigning] [data-mod-over]::before {
+  border: 1px solid var(--color-pale);
+}
+
+[data-lit='lfo0'] [data-mod-source='lfo0']::before,
+[data-lit='lfo1'] [data-mod-source='lfo1']::before,
+[data-lit='lfo2'] [data-mod-source='lfo2']::before,
+[data-lit='lfo3'] [data-mod-source='lfo3']::before,
+[data-lit='env0'] [data-mod-source='env0']::before,
+[data-lit='env1'] [data-mod-source='env1']::before,
+[data-lit='env2'] [data-mod-source='env2']::before,
+[data-lit='env3'] [data-mod-source='env3']::before {
+  display: block;
+  border: 1px solid color-mix(in oklab, var(--color-pale) 50%, transparent);
 }

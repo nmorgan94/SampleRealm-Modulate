@@ -1,5 +1,6 @@
 // The bend is Source/dsp/EnvelopeCurve.h
 import { clamp01 } from '@samplerealm/modules/editor/params.ts';
+import { EnvelopeStage, type Live } from './backend.ts';
 
 const SUSTAIN_DISPLAY_TIME = 0.3;
 const CURVE_PER_PIXEL = 1 / 120;
@@ -53,4 +54,18 @@ export function envelopeShape({ attack, decay, sustain, release, curves }: Envel
     .join(' ');
 
   return { attackX, decayX, sustainX, sustainY, path, handles: segments.map((segment) => segmentPoint(segment, 0.5)) };
+}
+
+// Where the playing note is on the shape. Null for none
+export function notePosition({ attackX, decayX, sustainX }: ReturnType<typeof envelopeShape>, live: Live, envelope: number, width: number, height: number) {
+  const stage = live.envelopeStage[envelope]!;
+  const progress = live.envelopeProgress[envelope]!;
+  if (stage === EnvelopeStage.Idle) return null;
+
+  const x =
+    stage === EnvelopeStage.Attack ? progress * attackX
+    : stage === EnvelopeStage.Decay ? attackX + progress * (decayX - attackX)
+    : stage === EnvelopeStage.Sustain ? decayX
+    : sustainX + progress * (width - sustainX);
+  return [x, (1 - live.envelopeLevel[envelope]!) * height] as const;
 }

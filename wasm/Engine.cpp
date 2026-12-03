@@ -31,12 +31,11 @@ namespace
     // x, y pairs, written before setCurve or curveValue
     std::array<float, 2 * LfoCurve::maxPoints> points {};
 
-    std::array<float, 5 * Modulation::numSources> liveValues {};
+    ModulateSynth::Live::Values liveValues {};
 
     // For the web UI's tests
     Filter responseFilter;
     juce::AudioBuffer<float> wavetable { 1, WavetableGenerator::getWavetableSize() };
-    std::array<float, 2> range {};
 
     std::span<const LfoCurve::Point> pointsWritten (int count, std::array<LfoCurve::Point, LfoCurve::maxPoints>& into)
     {
@@ -141,19 +140,9 @@ WASM_EXPORT (peak) float peak (int index)
     return index >= 0 && index < numChannels ? meter.readAndReset (index) : 0.0f;
 }
 
-// Per source: LFO phases, LFO values, envelope levels, envelope stage progress, and envelope stages as ADSREnvelope::State
 WASM_EXPORT (live) float* live()
 {
-    const auto& state = synth.getLive();
-    auto* out = liveValues.data();
-
-    for (const auto* group : { &state.lfoPhase, &state.lfoValue, &state.envelopeLevel, &state.envelopeProgress })
-        for (const auto& value : *group)
-            *out++ = value.load();
-
-    for (const auto& stage : state.envelopeStage)
-        *out++ = static_cast<float> (std::to_underlying (stage.load()));
-
+    liveValues = synth.getLive().values();
     return liveValues.data();
 }
 
@@ -163,7 +152,7 @@ WASM_EXPORT (liveSize) int liveSize()
 }
 
 //==============================================================================
-// The DSP that webui/ ports, for its tests
+// The DSP that ui/ ports, for its tests
 
 WASM_EXPORT (curveValue) float curveValue (int count, float tension, float x)
 {
@@ -188,21 +177,6 @@ WASM_EXPORT (filterMagnitude) float filterMagnitude (int mode, int slope, float 
     responseFilter.setParameters (static_cast<FilterMode> (std::clamp (mode, 0, 3)), static_cast<FilterSlope> (std::clamp (slope, 0, 1)),
                                   cutoff, resonance);
     return responseFilter.getMagnitudeAt (frequency);
-}
-
-WASM_EXPORT (defaultRange) float* defaultRange (int source, float base)
-{
-    const auto assignment = Modulation::makeDefaultRange (Modulation::sourceFromNumber (source), 0, base);
-    range = { assignment.minValue, assignment.maxValue };
-    return range.data();
-}
-
-WASM_EXPORT (depthChange) float* depthChange (int source, float min, float max, float base, float delta)
-{
-    Modulation::Assignment assignment { Modulation::sourceFromNumber (source), 0, min, max };
-    Modulation::applyDepthChange (assignment, base, delta);
-    range = { assignment.minValue, assignment.maxValue };
-    return range.data();
 }
 
 // A parameter's value under modulation, as the editor's dot shows it

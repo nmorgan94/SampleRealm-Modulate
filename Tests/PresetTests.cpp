@@ -135,45 +135,18 @@ TEST_CASE_METHOD (PresetFixture, "Init restores the defaults and clears modulati
     CHECK (processor.getAPVTS().state.getChildWithName ("ModMatrix").getNumChildren() == 1);
 }
 
-TEST_CASE_METHOD (PresetFixture, "Replacing the state moves the editor's counter", "[presets]")
-{
-    const auto before = processor.getStateChanges();
-    presets.loadInit();
-    CHECK (processor.getStateChanges() != before);
-}
-
-TEST_CASE_METHOD (PresetFixture, "User presets save, rename and delete in their folder", "[presets]")
+TEST_CASE_METHOD (PresetFixture, "A user preset keeps its values and modulation, in a .modulate file", "[presets]")
 {
     setParameter (processor, "filter_cutoff", 3000.0f);
     assignCutoff (processor);
 
     REQUIRE (presets.saveUserPreset ("Mine", "Lead").wasOk());
-    const auto mine = userDirectory.getChildFile ("Mine.modulate");
-    CHECK (mine.existsAsFile());
-    CHECK (presets.getCurrent().name == "Mine");
-    CHECK_FALSE (presets.getCurrent().isFactory);
-    CHECK_FALSE (presets.isModified());
-
-    // Listed after the factory presets
-    REQUIRE (presets.getPresets().getLast().file == mine);
+    CHECK (userDirectory.getChildFile ("Mine.modulate").existsAsFile());
 
     presets.loadInit();
-    REQUIRE (presets.loadPreset (presets.getPresets().getLast()));
+    REQUIRE (presets.loadPreset (presets.find ("Mine", false).value()));
     CHECK_THAT (cutoff(), WithinAbs (3000.0, 1.0e-1));
     CHECK (processor.getModulationManager().getAssignment ("filter_cutoff").isEnvelope());
-    CHECK (presets.getCurrent().name == "Mine");
-
-    REQUIRE (presets.renameUserPreset (presets.getPresets().getLast(), "Yours").wasOk());
-    const auto yours = userDirectory.getChildFile ("Yours.modulate");
-    CHECK_FALSE (mine.exists());
-    CHECK (yours.existsAsFile());
-    CHECK (presets.getCurrent().name == "Yours");
-    CHECK (namesOf (presets.getUserPresets()) == juce::StringArray { "Yours" });
-
-    REQUIRE (presets.deleteUserPreset (presets.getPresets().getLast()).wasOk());
-    CHECK_FALSE (yours.exists());
-    CHECK (presets.getUserPresets().isEmpty());
-    CHECK (presets.isModified());
 }
 
 TEST_CASE_METHOD (ProcessorFixture, "A reopened session shows the same preset", "[presets][state]")

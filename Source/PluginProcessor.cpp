@@ -1,11 +1,7 @@
 #include "PluginProcessor.h"
-#include "PluginEditor.h"
 #include "shared/SynthSettings.h"
+#include "webview/ModulateWebView.h"
 #include <BinaryData.h>
-
-#if PLUGIN_WEBVIEW_EDITOR
- #include "webview/ModulateWebView.h"
-#endif
 
 //==============================================================================
 AudioPluginAudioProcessor::AudioPluginAudioProcessor()
@@ -38,17 +34,12 @@ PresetManager::Config AudioPluginAudioProcessor::createPresetConfig()
     config.author        = JucePlugin_Manufacturer;
     config.formatVersion = Parameters::versionHint;
 
-    // Factory presets are embedded from Assets/Presets alongside the font
+    // Factory presets are embedded from Assets/Presets
     for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
     {
-        const auto* resource = BinaryData::namedResourceList[i];
-
-        if (! juce::String (BinaryData::getNamedResourceOriginalFilename (resource)).endsWithIgnoreCase (config.fileExtension))
-            continue;
-
         int size = 0;
 
-        if (const auto* data = BinaryData::getNamedResource (resource, size))
+        if (const auto* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size))
             config.factoryPresets.emplace_back (data, static_cast<size_t> (size));
     }
 
@@ -56,18 +47,6 @@ PresetManager::Config AudioPluginAudioProcessor::createPresetConfig()
 }
 
 //==============================================================================
-float AudioPluginAudioProcessor::getModulatedParam(const juce::String& paramID) const
-{
-    const auto index = Parameters::indexOf(paramID);
-    if (! index)
-        return 0.0f;
-
-    const auto assignment = modulationManager.getAssignments()[*index];
-
-    return ModulateSynth::modulatedValue(*ParameterSpecs::all[*index], apvts.getRawParameterValue(paramID)->load(),
-                                         assignment, getLive().sourceValue(assignment));
-}
-
 ModulateSynth::Settings AudioPluginAudioProcessor::currentSettings() const
 {
     return makeSynthSettings([this](const ParameterSpecs::Spec& spec) { return apvts.getRawParameterValue(spec.id)->load(); },
@@ -198,11 +177,7 @@ bool AudioPluginAudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* AudioPluginAudioProcessor::createEditor()
 {
-   #if PLUGIN_WEBVIEW_EDITOR
     return createWebViewEditor (*this);
-   #else
-    return new AudioPluginAudioProcessorEditor (*this);
-   #endif
 }
 
 //==============================================================================
@@ -219,7 +194,6 @@ void AudioPluginAudioProcessor::reinitialiseStateManagers()
 void AudioPluginAudioProcessor::valueTreeRedirected (juce::ValueTree&)
 {
     reinitialiseStateManagers();
-    ++stateChanges;
 }
 
 void AudioPluginAudioProcessor::getStateInformation (juce::MemoryBlock& destData)

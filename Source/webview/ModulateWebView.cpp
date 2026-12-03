@@ -1,9 +1,14 @@
 #include "ModulateWebView.h"
-#include "../PluginEditor.h"
 #include <webview_editor/webview_editor.h>
 
 namespace
 {
+    // As EDITOR_WIDTH and EDITOR_HEIGHT in ui/src/layout.ts
+    constexpr int editorWidth = 900, editorHeight = 600;
+
+    // As --color-background in ui/src/styles.css
+    const juce::Colour editorBackground { 0xff000000 };
+
     // { "filter_cutoff": { source: "lfo", index, min, max }, ... }, for the assigned parameters
     juce::var toVar (const ModulateSynth::Assignments& assignments)
     {
@@ -50,43 +55,30 @@ namespace
         return lfos;
     }
 
-    juce::var toVar (const ModulateSynth::Live& state)
+    juce::var toVar (const ModulateSynth::Live::Values& live)
     {
-        const auto values = [] (const auto& atomics)
-        {
-            juce::Array<juce::var> list;
+        juce::Array<juce::var> values;
 
-            for (const auto& value : atomics)
-                list.add (value.load());
+        for (const auto value : live)
+            values.add (value);
 
-            return list;
-        };
-
-        juce::Array<juce::var> stages;
-
-        for (const auto& stage : state.envelopeStage)
-            stages.add (std::to_underlying (stage.load()));
-
-        auto live = std::make_unique<juce::DynamicObject>();
-        live->setProperty ("lfoPhase", values (state.lfoPhase));
-        live->setProperty ("lfoValue", values (state.lfoValue));
-        live->setProperty ("envelopeLevel", values (state.envelopeLevel));
-        live->setProperty ("envelopeProgress", values (state.envelopeProgress));
-        live->setProperty ("envelopeStage", stages);
-        return juce::var (live.release());
+        return values;
     }
 
-    // What the page has, so it hears only about changes it didn't make
+    // What the page has, so it hears only about changes, and not its own
     struct SentState
     {
         ModulateSynth::Assignments modulation;
         ModulateSynth::Curves curves;
+        ModulateSynth::Live::Values live;
+        bool sendAll = false;
     };
 }
 
 juce::AudioProcessorEditor* createWebViewEditor (AudioPluginAudioProcessor& processor)
 {
-    auto sent = std::make_shared<SentState> (processor.getModulationManager().getAssignments(), processor.getLFOCurves());
+    auto sent = std::make_shared<SentState> (processor.getModulationManager().getAssignments(), processor.getLFOCurves(),
+                                             processor.getLive().values());
 
     const auto withOptions = [&processor, sent] (juce::WebBrowserComponent::Options options)
     {
@@ -95,6 +87,13 @@ juce::AudioProcessorEditor* createWebViewEditor (AudioPluginAudioProcessor& proc
         return options
             .withInitialisationData ("modulation", toVar (sent->modulation))
             .withInitialisationData ("curves", toVar (sent->curves))
+            .withInitialisationData ("live", toVar (sent->live))
+            // The page is listening now
+            .withNativeFunction ("sendAll", [sent] (const auto&, auto complete)
+            {
+                sent->sendAll = true;
+                complete ({});
+            })
             // Source 1 is an LFO, 2 an envelope, and 0 clears it
             .withNativeFunction ("setModulation", [sent, &modulation] (const auto& args, auto complete)
             {
@@ -131,15 +130,21 @@ juce::AudioProcessorEditor* createWebViewEditor (AudioPluginAudioProcessor& proc
     // Whatever changed them: the page, a preset, or the host restoring a session
     const auto onTick = [&processor, sent] (const WebViewEditor::EmitEvent& emit)
     {
-        emit ("live", toVar (processor.getLive()));
+        const auto sendAll = std::exchange (sent->sendAll, false);
 
-        if (const auto modulation = processor.getModulationManager().getAssignments(); modulation != sent->modulation)
+        if (const auto live = processor.getLive().values(); sendAll || live != sent->live)
+        {
+            sent->live = live;
+            emit ("live", toVar (live));
+        }
+
+        if (const auto modulation = processor.getModulationManager().getAssignments(); sendAll || modulation != sent->modulation)
         {
             sent->modulation = modulation;
             emit ("modulation", toVar (modulation));
         }
 
-        if (const auto curves = processor.getLFOCurves(); curves != sent->curves)
+        if (const auto curves = processor.getLFOCurves(); sendAll || curves != sent->curves)
         {
             sent->curves = curves;
             emit ("curves", toVar (curves));
@@ -150,9 +155,9 @@ juce::AudioProcessorEditor* createWebViewEditor (AudioPluginAudioProcessor& proc
                                            .parameters = processor.getAPVTS(),
                                            .presets = &processor.getPresetManager(),
                                            .meter = &processor.getOutputMeter(),
-                                           .width = AudioPluginAudioProcessorEditor::width,
-                                           .height = AudioPluginAudioProcessorEditor::height,
-                                           .background = juce::Colours::black,
+                                           .width = editorWidth,
+                                           .height = editorHeight,
+                                           .background = editorBackground,
                                            .onTick = onTick,
                                            .withOptions = withOptions });
 }

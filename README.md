@@ -54,6 +54,12 @@ A 3-oscillator wavetable synthesizer with deep modulation
 - A C++23 compiler:
   - **macOS**: Xcode or its Command Line Tools (the `xcode` preset needs the full Xcode app)
   - **Windows**: Visual Studio 2022 or later with the "Desktop development with C++" workload
+- Node 24+, which builds the editor into the plugin (`npm ci` the first time)
+- **Windows**: Microsoft's WebView2 package, installed once per machine from Windows PowerShell:
+  ```powershell
+  Register-PackageSource -provider NuGet -name nugetRepository -location https://www.nuget.org/api/v2
+  Install-Package Microsoft.Web.WebView2 -Scope CurrentUser -RequiredVersion 1.0.3485.44 -Source nugetRepository
+  ```
 
 ## Commands
 
@@ -67,8 +73,6 @@ Every command is the same on macOS and Windows, except the rows marked **macOS**
 | Run the unit tests and pluginval | `cmake --workflow --preset test` |
 | Run the unit tests against a Release build | `cmake --workflow --preset unit-release` |
 | Run all tests against a Release build | `cmake --workflow --preset test-release` |
-| Build the plugin with the WebView editor (Release) | `cmake --workflow --preset webview` |
-| Run all tests against the WebView editor build | `cmake --workflow --preset test-webview` |
 | Launch the Standalone app (Debug) | `cmake --build --preset run` |
 | Install the plugin: **macOS** | Automatic on every build |
 | Install the plugin: **Windows** | `cmake --build --preset install-windows`, from an administrator prompt |
@@ -98,7 +102,7 @@ settings. Run them with the `unit` workflow, or `test` to include pluginval (see
 - `ParameterSnapshotTests.cpp` and `fixtures/session-0.0.1.xml` hold what saved sessions depend on.
   Once a version ships, they don't change.
 - `fixtures/golden.json` holds renders of eleven patches, including every filter mode and slope with
-  and without drive, which `webui/test/engine.test.ts` checks too.
+  and without drive, which `ui/test/engine.test.ts` checks too.
   Re-record them only for an intended change of sound: `build-debug/Modulate_Tests "[.write-golden]"`.
 
 ## Validating the Plugin
@@ -121,32 +125,29 @@ left on. Whichever configuration was built most recently is the one installed. S
 conformance validator is off by default, as it pulls ~300MB of SDK for one extra test; enable it
 with `-DPLUGINVAL_VST3_VALIDATOR=ON`.
 
-## Web Demo and WebView Editor
+## Editor and Web Demo
 
-Needs Emscripten (`brew install emscripten`) and Node 24+.
+The plugin's editor is `ui/src/ModulateEditor.tsx`: React, shown by the plugin in a WebView and by the
+web demo. Serve the demo to work on it; a plugin build embeds it. The demo needs Emscripten
+(`brew install emscripten`).
 
 | Task | Command |
 |---|---|
 | Build and test the demo (engine and UI tests) | `cd wasm && cmake --workflow --preset wasm` |
-| Serve the demo with live reload at http://localhost:8099 | `cd webui && npm run serve` |
-| Typecheck and test the UI on their own | `cd webui && npm run typecheck && npm test` |
-| Build the plugin with the WebView editor | `cmake --workflow --preset webview` |
+| Serve the demo with live reload at http://localhost:8099 | `cd ui && npm run serve` |
+| Typecheck and test the UI on their own | `cd ui && npm run typecheck && npm test` |
 
+- SampleRealm-Modules is pinned in `ui/package.json`, for the C++ side too. Run `npm install` in `ui/` after changing it.
+- **... → Low power UI** halves how often the displays redraw. It is kept per machine, not per preset.
 - `Source/dsp/` and `Source/shared/` build for wasm: `juce_core`, `juce_audio_basics` and `juce_dsp` only.
 - Upload `wasm/build-wasm/SampleRealm-Modulate-<version>/` to the asset bucket's `demos/`.
   [`wasm.yml`](.github/workflows/wasm.yml) builds the same folder on GitHub as an artifact of that name.
-- The `webview` build installs over the native one; run the `release` workflow to switch back.
-- **Windows**: the `webview` build needs Microsoft's WebView2 package, installed once per machine from Windows PowerShell:
-  ```powershell
-  Register-PackageSource -provider NuGet -name nugetRepository -location https://www.nuget.org/api/v2
-  Install-Package Microsoft.Web.WebView2 -Scope CurrentUser -RequiredVersion 1.0.3485.44 -Source nugetRepository
-  ```
 - The wasm build patches JUCE (`cmake/patches/juce-wasm.patch` in SampleRealm-Modules) until JUCE fixes its wasm support.
 
 ## CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the Release plugin on macOS and Windows
-and runs the unit tests and pluginval. It runs on every push to `main`, or by hand from
+and runs the unit tests and pluginval, which opens the editor. It runs on every push to `main`, or by hand from
 **Actions → CI → Run workflow** or with `gh workflow run ci.yml`.
 
 Each run keeps the unsigned plugins under **Artifacts** for 30 days: `Modulate-macOS.tar.gz` (VST3

@@ -38,21 +38,16 @@ public:
         Curves curves {};
     };
 
-    // Written at the end of each block, for the editors
+    // Written at the end of each block, for the editor
     struct Live
     {
         std::array<std::atomic<float>, numLfos> lfoPhase {}, lfoValue {};
         std::array<std::atomic<float>, numEnvelopes> envelopeLevel {}, envelopeProgress {};
         std::array<std::atomic<ADSREnvelope::State>, numEnvelopes> envelopeStage {};
 
-        float sourceValue(const Modulation::Assignment& assignment) const
-        {
-            if (! assignment.isAssigned())
-                return 0.0f;
-
-            const auto index = static_cast<size_t>(assignment.sourceIndex);
-            return assignment.isLFO() ? lfoValue[index].load() : envelopeLevel[index].load();
-        }
+        // One list after another, in the order above. The stages are ADSREnvelope::State's numbers
+        using Values = std::array<float, 2 * numLfos + 3 * numEnvelopes>;
+        Values values() const;
     };
 
     // Out of line, as Settings' defaults need the whole class

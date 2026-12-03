@@ -53,13 +53,7 @@ public:
 
     static PresetManager::Config createPresetConfig();
 
-    // Moves each time the state is replaced: a preset, Init or a session
-    juce::uint32 getStateChanges() const noexcept { return stateChanges.load(); }
-
     //==============================================================================
-    // The value the voices last heard, modulation included. For the editor
-    float getModulatedParam(const juce::String& paramID) const;
-
     const ModulateSynth::Live& getLive() const { return synth.getLive(); }
 
     ModulationManager& getModulationManager() { return modulationManager; }
@@ -96,8 +90,6 @@ private:
     ModulateSynth synth;
     PeakMeter outputMeter { 2 };
 
-    std::atomic<juce::uint32> stateChanges { 0 };
-    
     static juce::ValueTree getOrCreateStateChild(juce::ValueTree parent, const juce::Identifier& childID);
 
     // Points the modulation/LFO-curve managers at their state children. Shared by the

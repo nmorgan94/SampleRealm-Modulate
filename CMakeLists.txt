@@ -34,14 +34,11 @@ else()
 endif()
 option(PLUGIN_COPY_AFTER_BUILD "Copy the plugin into the system plug-in folders after building" ${copyDefault})
 
-option(PLUGIN_WEBVIEW_EDITOR "Use the WebView editor from webui/ instead of the native one" OFF)
-
-if(PLUGIN_WEBVIEW_EDITOR)
-    set(webViewPluginOptions NEEDS_WEB_BROWSER TRUE NEEDS_WEBVIEW2 TRUE)
-endif()
-
 juce_add_plugin(${PROJECT_NAME}
-        ${webViewPluginOptions}
+        NEEDS_WEB_BROWSER
+          TRUE
+        NEEDS_WEBVIEW2
+          TRUE
         COMPANY_NAME
           SampleRealm
         IS_SYNTH
@@ -78,10 +75,6 @@ file(GLOB_RECURSE SourceFiles
     "${CMAKE_CURRENT_SOURCE_DIR}/Source/*.h"
 )
 
-if(NOT PLUGIN_WEBVIEW_EDITOR)
-    list(FILTER SourceFiles EXCLUDE REGEX "/Source/webview/")
-endif()
-
 # How we want our SourceFiles to appear in our IDE
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SourceFiles})
 
@@ -94,42 +87,34 @@ add_plugin_core(${PROJECT_NAME})
 # These are some toggleable options from the JUCE CMake API
 target_compile_definitions(${PROJECT_NAME}
     PRIVATE
-        JUCE_WEB_BROWSER=$<BOOL:${PLUGIN_WEBVIEW_EDITOR}>
-        JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=$<BOOL:${PLUGIN_WEBVIEW_EDITOR}>
-        PLUGIN_WEBVIEW_EDITOR=$<BOOL:${PLUGIN_WEBVIEW_EDITOR}>
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0
 )
 
-if(PLUGIN_WEBVIEW_EDITOR)
-    include(${SampleRealm-Modules_SOURCE_DIR}/cmake/WebUi.cmake)
-    add_webview_ui(${PROJECT_NAME})
-endif()
+# The editor: ui/ built into the plugin
+include(${SampleRealm-Modules_SOURCE_DIR}/cmake/WebUi.cmake)
+add_webview_ui(${PROJECT_NAME})
 
-# Binary assets (images, fonts, etc.)
-# Automatically find all files in Assets directory
-file(GLOB_RECURSE AssetFiles
+# The factory presets. The page brings its own font and manual
+file(GLOB_RECURSE PresetFiles
     CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/Assets/*"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Presets/*.modulate"
 )
 
-# Only create binary data target if assets exist
-if(AssetFiles)
-    juce_add_binary_data(${PROJECT_NAME}_Assets
-        HEADER_NAME "BinaryData.h"
-        NAMESPACE BinaryData
-        SOURCES ${AssetFiles}
-    )
-    set(ASSET_TARGET ${PROJECT_NAME}_Assets)
-else()
-    message(STATUS "No assets found in Assets/ directory")
-    set(ASSET_TARGET "")
+if(NOT PresetFiles)
+    message(FATAL_ERROR "Assets/Presets has no .modulate files: the plugin needs at least one factory preset")
 endif()
+
+juce_add_binary_data(${PROJECT_NAME}_Assets
+    HEADER_NAME "BinaryData.h"
+    NAMESPACE BinaryData
+    SOURCES ${PresetFiles}
+)
 
 # JUCE libraries to bring into our project
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
-        ${ASSET_TARGET}  # Only links if assets exist
+        ${PROJECT_NAME}_Assets
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -154,9 +139,6 @@ if(WIN32)
         DEPENDS ${PROJECT_NAME}_VST3
         COMMENT "Installing VST3 into ${vst3CopyDir}")
 endif()
-
-include(${SampleRealm-Modules_SOURCE_DIR}/cmake/Editor.cmake)
-add_plugin_editor(${PROJECT_NAME})
 
 include(${SampleRealm-Modules_SOURCE_DIR}/cmake/Pluginval.cmake)
 add_pluginval_tests(${PROJECT_NAME})

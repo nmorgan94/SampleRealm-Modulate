@@ -298,6 +298,21 @@ const float* ModulateSynth::tableFor(int oscIndex, int level)
     return tables.blended.getReadPointer(level);
 }
 
+ModulateSynth::Live::Values ModulateSynth::Live::values() const
+{
+    Values all;
+    auto* out = all.data();
+
+    for (const auto* list : { &lfoPhase, &lfoValue, &envelopeLevel, &envelopeProgress })
+        for (const auto& value : *list)
+            *out++ = value.load();
+
+    for (const auto& stage : envelopeStage)
+        *out++ = static_cast<float>(std::to_underlying(stage.load()));
+
+    return all;
+}
+
 void ModulateSynth::publishLive()
 {
     for (size_t i = 0; i < numLfos; ++i)

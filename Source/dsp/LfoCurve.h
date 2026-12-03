@@ -89,25 +89,4 @@ namespace LfoCurve
         const float t = (x - startPoint.x) / (endPoint.x - startPoint.x);
         return catmullRom(beforePoint.y, startPoint.y, endPoint.y, afterPoint.y, t, tension);
     }
-
-    //==============================================================================
-    struct Shape
-    {
-        const char* name;
-        std::span<const Point> points;
-        float tension;
-    };
-
-    inline constexpr std::array rampUpPoints { Point(0.0f, 0.0f), Point(1.0f, 1.0f) };
-    inline constexpr std::array rampDownPoints { Point(0.0f, 1.0f), Point(1.0f, 0.0f) };
-    inline constexpr std::array squarePoints { Point(0.0f, 1.0f), Point(0.49f, 1.0f), Point(0.51f, 0.0f),
-                                               Point(0.99f, 0.0f), Point(1.0f, 1.0f) };
-
-    inline constexpr std::array shapes {
-        Shape { "Sine",      defaultPoints,  0.5f },
-        Shape { "Triangle",  defaultPoints,  1.0f },
-        Shape { "Ramp Up",   rampUpPoints,   1.0f },
-        Shape { "Ramp Down", rampDownPoints, 1.0f },
-        Shape { "Square",    squarePoints,   1.0f }
-    };
 }

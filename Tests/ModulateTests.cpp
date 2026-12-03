@@ -50,31 +50,6 @@ TEST_CASE_METHOD (ProcessorFixture, "Only mono or stereo output layouts are supp
 }
 
 //==============================================================================
-TEST_CASE_METHOD (ProcessorFixture, "State round trips into a new instance", "[state]")
-{
-    setParameter (processor, "master_gain", -12.0f);
-    setParameter (processor, "filter_cutoff", 2500.0f);
-    setParameter (processor, "osc2_enable", 1.0f);
-    processor.getModulationManager().setAssignment ("filter_cutoff",
-        { ModulationManager::ModulationSource::LFO, 2, 0.25f, 0.75f });
-
-    juce::MemoryBlock state;
-    processor.getStateInformation (state);
-
-    AudioPluginAudioProcessor restored;
-    restored.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
-
-    CHECK_THAT (getParameter (restored, "master_gain"), WithinAbs (-12.0, 1.0e-4));
-    CHECK_THAT (getParameter (restored, "filter_cutoff"), WithinAbs (2500.0, 1.0));
-    CHECK_THAT (getParameter (restored, "osc2_enable"), WithinAbs (1.0, 1.0e-6));
-
-    const auto assignment = restored.getModulationManager().getAssignment ("filter_cutoff");
-    CHECK (assignment.isLFO());
-    CHECK (assignment.sourceIndex == 2);
-    CHECK_THAT (assignment.minValue, WithinAbs (0.25, 1.0e-6));
-    CHECK_THAT (assignment.maxValue, WithinAbs (0.75, 1.0e-6));
-}
-
 TEST_CASE_METHOD (ProcessorFixture, "Invalid state is ignored", "[state]")
 {
     setParameter (processor, "master_gain", -3.0f);

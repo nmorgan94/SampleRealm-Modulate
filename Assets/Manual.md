@@ -1,7 +1,10 @@
 # Modulate
 
 A wavetable synth with three oscillators, noise, a filter with drive, four LFOs and four envelopes.
-The LFOs and envelopes can move most knobs. Click a knob's name to type its value.
+The LFOs and envelopes can move most knobs.
+
+Click a knob's name to type its value. Double-click a knob or a number to reset it. Hold Cmd (Ctrl on
+Windows) while dragging a knob for fine control.
 
 ## Oscillators
 
@@ -32,8 +35,8 @@ display shows the response. DRIVE saturates the sound before the filter.
 - Each LFO draws its own shape. Drag a point to move it, and double-click to add or remove one.
 - TENSION bends the lines between the points.
 - In Trigger mode an LFO restarts with each note. In Sync mode it runs freely.
-- RATE is in Hz. With SYNC on, the rate is a note length at the host's tempo instead. In Sync
-  mode it then keeps time with the host's beats while the host plays.
+- RATE is in Hz. With SYNC on, the rate is a note length at the host's tempo instead, and can't be
+  modulated. In Sync mode it then keeps time with the host's beats while the host plays.
 
 ## Envelopes
 

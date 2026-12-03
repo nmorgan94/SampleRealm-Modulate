@@ -8,7 +8,7 @@ using namespace TestHelpers;
 
 namespace
 {
-    // Shared with webui/test/engine.test.ts, which checks the engine against the same fingerprints
+    // Shared with ui/test/engine.test.ts, which checks the engine against the same fingerprints
     const auto goldenFile = juce::File (__FILE__).getSiblingFile ("fixtures/golden.json");
 
     using Fingerprint = std::vector<std::array<float, 4>>;
@@ -172,7 +172,7 @@ TEST_CASE ("Renders match the golden fingerprints", "[dsp][golden]")
             {
                 const auto want = static_cast<float> ((*expected)[static_cast<int> (frame)][static_cast<int> (i)]);
 
-                // As webui/test/engine.test.ts: Windows rounds 5e-4 away from the Mac that recorded these
+                // As ui/test/engine.test.ts: Windows rounds 5e-4 away from the Mac that recorded these
                 if (std::abs (actual[frame][i] - want) > 1.0e-5f + 5.0e-3f * std::abs (want))
                     firstMismatch = static_cast<int> (frame);
             }

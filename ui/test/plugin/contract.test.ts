@@ -5,10 +5,13 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { EDITOR_HEIGHT, EDITOR_WIDTH } from '../../src/layout.ts';
 
-const cpp = readFileSync(new URL('../../../Source/webview/ModulateWebView.cpp', import.meta.url), 'utf8');
-const page = readFileSync(new URL('../../src/plugin/pluginBackend.ts', import.meta.url), 'utf8');
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-const styles = readFileSync(new URL('../../src/styles.css', import.meta.url), 'utf8');
+// With the licence's, which only a plugin licensed by Moonbase has
+const cpp = read('../../../Source/webview/ModulateWebView.cpp') + read('../../../Source/MoonbaseLicence.cpp');
+const page = read('../../src/plugin/pluginBackend.ts') + read('../../src/plugin/index.tsx');
+
+const styles = read('../../src/styles.css');
 
 const names = (source: string, pattern: RegExp) => [...new Set([...source.matchAll(pattern)].map((match) => match[1]))].sort();
 

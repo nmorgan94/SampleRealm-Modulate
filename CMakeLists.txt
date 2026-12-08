@@ -3,8 +3,14 @@ cmake_minimum_required(VERSION 3.25)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "" FORCE)
 set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "" FORCE)
 
-# Change to your project name
-project(Modulate)
+# What a new plugin sets. Once it has shipped, only the version changes
+project(Modulate VERSION 0.0.1)
+set(PLUGIN_COMPANY_NAME SampleRealm)
+# Four characters each, a capital then lower case. Hosts tell plugins apart by them
+set(PLUGIN_MANUFACTURER_CODE Sprm)
+set(PLUGIN_CODE Mdlt)
+# TRUE for an instrument, which then takes MIDI
+set(PLUGIN_IS_SYNTH TRUE)
 
 # Enables `ctest`
 enable_testing()
@@ -34,17 +40,27 @@ else()
 endif()
 option(PLUGIN_COPY_AFTER_BUILD "Copy the plugin into the system plug-in folders after building" ${copyDefault})
 
+# none until the product is set in Source/MoonbaseLicence.cpp, then moonbase
+set(licensingChoices none moonbase)
+set(PLUGIN_LICENSING "none" CACHE STRING "How the plugin is licensed")
+set_property(CACHE PLUGIN_LICENSING PROPERTY STRINGS ${licensingChoices})
+
+if(NOT PLUGIN_LICENSING IN_LIST licensingChoices)
+    list(JOIN licensingChoices ", " licensingChoicesText)
+    message(FATAL_ERROR "PLUGIN_LICENSING is one of ${licensingChoicesText}, not: ${PLUGIN_LICENSING}")
+endif()
+
 juce_add_plugin(${PROJECT_NAME}
         NEEDS_WEB_BROWSER
           TRUE
         NEEDS_WEBVIEW2
           TRUE
         COMPANY_NAME
-          SampleRealm
+          ${PLUGIN_COMPANY_NAME}
         IS_SYNTH
-          TRUE
+          ${PLUGIN_IS_SYNTH}
         NEEDS_MIDI_INPUT
-          TRUE
+          ${PLUGIN_IS_SYNTH}
         NEEDS_MIDI_OUTPUT
           FALSE
         IS_MIDI_EFFECT
@@ -56,11 +72,11 @@ juce_add_plugin(${PROJECT_NAME}
         COPY_PLUGIN_AFTER_BUILD
           ${PLUGIN_COPY_AFTER_BUILD}
         PLUGIN_MANUFACTURER_CODE
-          Sprm
+          ${PLUGIN_MANUFACTURER_CODE}
         PLUGIN_CODE
-          Mdlt
-        VERSION 
-          0.0.1
+          ${PLUGIN_CODE}
+        VERSION
+          ${PROJECT_VERSION}
         FORMATS
           VST3
           AU
@@ -81,8 +97,10 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SourceFiles})
 # Make the SourceFiles buildable
 target_sources(${PROJECT_NAME} PRIVATE ${SourceFiles})
 
-include(${SampleRealm-Modules_SOURCE_DIR}/cmake/Core.cmake)
+# The code every plugin shares, and the editor: ui/ built into the plugin
+include(${SampleRealm-Modules_SOURCE_DIR}/cmake/SampleRealm.cmake)
 add_plugin_core(${PROJECT_NAME})
+add_webview_ui(${PROJECT_NAME})
 
 # These are some toggleable options from the JUCE CMake API
 target_compile_definitions(${PROJECT_NAME}
@@ -91,24 +109,31 @@ target_compile_definitions(${PROJECT_NAME}
         JUCE_VST3_CAN_REPLACE_VST2=0
 )
 
-# The editor: ui/ built into the plugin
-include(${SampleRealm-Modules_SOURCE_DIR}/cmake/WebUi.cmake)
-add_webview_ui(${PROJECT_NAME})
+# A preset file ends in the project's name, in lower case
+string(TOLOWER ".${PROJECT_NAME}" presetExtension)
+target_compile_definitions(${PROJECT_NAME} PRIVATE PLUGIN_PRESET_EXTENSION="${presetExtension}")
 
 # The factory presets. The page brings its own font and manual
 file(GLOB_RECURSE PresetFiles
     CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Presets/*.modulate"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Presets/*${presetExtension}"
 )
 
 if(NOT PresetFiles)
-    message(FATAL_ERROR "Assets/Presets has no .modulate files: the plugin needs at least one factory preset")
+    message(FATAL_ERROR "No ${presetExtension} files in Assets/Presets: the plugin needs at least one factory preset")
+endif()
+
+set(AssetFiles ${PresetFiles})
+
+# Moonbase's panel is drawn by JUCE, not the page
+if(PLUGIN_LICENSING STREQUAL "moonbase")
+    list(APPEND AssetFiles "${CMAKE_CURRENT_SOURCE_DIR}/Assets/OrbitronVariable.ttf")
 endif()
 
 juce_add_binary_data(${PROJECT_NAME}_Assets
     HEADER_NAME "BinaryData.h"
     NAMESPACE BinaryData
-    SOURCES ${PresetFiles}
+    SOURCES ${AssetFiles}
 )
 
 # JUCE libraries to bring into our project
@@ -117,6 +142,7 @@ target_link_libraries(${PROJECT_NAME}
         ${PROJECT_NAME}_Assets
         juce::juce_audio_utils
         juce::juce_dsp
+        samplerealm::webview_editor
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
@@ -138,6 +164,23 @@ if(WIN32)
                 "${vst3CopyDir}/$<TARGET_PROPERTY:${PROJECT_NAME},JUCE_PRODUCT_NAME>.vst3"
         DEPENDS ${PROJECT_NAME}_VST3
         COMMENT "Installing VST3 into ${vst3CopyDir}")
+endif()
+
+if(PLUGIN_LICENSING STREQUAL "moonbase")
+    # Release 4.16.1, by commit so a moved tag can't change it
+    CPMAddPackage(
+      NAME
+        moonbase-cpp
+      GIT_TAG
+        bb5ccc7d91d886b1bd6b5f0dc10dc6b0dcd2b306
+      GITHUB_REPOSITORY
+        Moonbase-sh/moonbase-cpp
+      DOWNLOAD_ONLY
+        YES
+    )
+
+    juce_add_module("${moonbase-cpp_SOURCE_DIR}/modules/moonbase_licensing")
+    target_link_libraries(${PROJECT_NAME} PRIVATE moonbase_licensing)
 endif()
 
 include(${SampleRealm-Modules_SOURCE_DIR}/cmake/Pluginval.cmake)

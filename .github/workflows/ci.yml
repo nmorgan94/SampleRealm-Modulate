@@ -8,13 +8,15 @@ on:
 
 jobs:
   build:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }}, licensing ${{ matrix.licensing }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         os: [macos-latest, windows-latest]
+        # The plugin as it is by default, and with Moonbase's module built in
+        licensing: [none, moonbase]
     env:
       CMAKE_BUILD_PARALLEL_LEVEL: 4
     steps:
@@ -24,8 +26,8 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: .cpm-cache
-          key: cpm-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/*.cmake', 'ui/package.json') }}
-          restore-keys: cpm-${{ runner.os }}-
+          key: cpm-${{ runner.os }}-${{ matrix.licensing }}-${{ hashFiles('CMakeLists.txt', 'cmake/*.cmake', 'ui/package.json') }}
+          restore-keys: cpm-${{ runner.os }}-${{ matrix.licensing }}-
 
       - uses: actions/setup-node@v6
         with:
@@ -39,6 +41,10 @@ jobs:
           Register-PackageSource -provider NuGet -name nugetRepository -location https://www.nuget.org/api/v2 -Force
           Install-Package Microsoft.Web.WebView2 -Scope CurrentUser -RequiredVersion 1.0.3485.44 -Source nugetRepository -Force
 
+      # The build folder keeps it for the workflows below
+      - name: Configure
+        run: cmake --preset release -DPLUGIN_LICENSING=${{ matrix.licensing }}
+
       - name: Build (Release)
         run: cmake --workflow --preset release
 
@@ -47,6 +53,7 @@ jobs:
 
       # tar keeps the bundles' file permissions, and is uploaded as-is rather than zipped
       - name: Package plugins
+        if: matrix.licensing == 'none'
         shell: bash
         run: |
           project=$(sed -n 's/^CMAKE_PROJECT_NAME:STATIC=//p' build-release/CMakeCache.txt | tr -d '\r')
@@ -59,6 +66,7 @@ jobs:
           tar -czf "$project-$RUNNER_OS.tar.gz" -C package .
 
       - uses: actions/upload-artifact@v7
+        if: matrix.licensing == 'none'
         with:
           path: '*.tar.gz'
           archive: false

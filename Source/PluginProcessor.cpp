@@ -29,7 +29,7 @@ AudioPluginAudioProcessor::~AudioPluginAudioProcessor()
 PresetManager::Config AudioPluginAudioProcessor::createPresetConfig()
 {
     PresetManager::Config config;
-    config.fileExtension = ".modulate";
+    config.fileExtension = PLUGIN_PRESET_EXTENSION;
     config.userDirectory = PresetManager::getDefaultUserDirectory (JucePlugin_Manufacturer, JucePlugin_Name);
     config.author        = JucePlugin_Manufacturer;
     config.formatVersion = Parameters::versionHint;
@@ -37,9 +37,14 @@ PresetManager::Config AudioPluginAudioProcessor::createPresetConfig()
     // Factory presets are embedded from Assets/Presets
     for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
     {
+        const auto* resource = BinaryData::namedResourceList[i];
+
+        if (! juce::String (BinaryData::originalFilenames[i]).endsWithIgnoreCase (config.fileExtension))
+            continue;
+
         int size = 0;
 
-        if (const auto* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size))
+        if (const auto* data = BinaryData::getNamedResource (resource, size))
             config.factoryPresets.emplace_back (data, static_cast<size_t> (size));
     }
 
@@ -126,6 +131,10 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
 
     synth.setSettings(currentSettings());
     synth.prepare(sampleRate, samplesPerBlock, getTotalNumOutputChannels());
+
+   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+    licence.prepare (sampleRate);
+   #endif
 }
 
 void AudioPluginAudioProcessor::releaseResources()
@@ -165,6 +174,10 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
 
     synth.setSettings(currentSettings());
     synth.process(buffer, midiMessages, Transport::from(getPlayHead()));
+
+   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+    licence.process (buffer);
+   #endif
 
     outputMeter.process(buffer);
 }

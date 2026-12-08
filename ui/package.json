@@ -1,5 +1,5 @@
 {
-  "name": "modulate-ui",
+  "name": "plugin-ui",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@juce-framework/webview": "1.0.0",
-    "@samplerealm/modules": "github:nmorgan94/SampleRealm-Modules#14e68450521c58d22d69fbbffacd21be22f8f76c",
+    "@samplerealm/modules": "github:nmorgan94/SampleRealm-Modules#70340e5a696c1c6f3d3cc6cb702a7627bba06a7b",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },

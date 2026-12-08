@@ -6,6 +6,7 @@
 #include "ModulationManager.h"
 #include "Parameters.h"
 #include "LFOCurveState.h"
+#include "MoonbaseLicence.h"
 #include <editor/editor.h>
 
 //==============================================================================
@@ -77,6 +78,10 @@ public:
 
     ModulateSynth::Curves getLFOCurves() const { return lfoCurveState.getCurves(); }
 
+   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+    MoonbaseLicence& getLicence() { return licence; }
+   #endif
+
 private:
     static inline const juce::Identifier modMatrixStateID { "ModMatrix" };
     static inline const juce::Identifier lfoCurvesStateID { "LFOCurves" };
@@ -88,6 +93,10 @@ private:
     PresetManager presetManager { apvts, createPresetConfig() };
     ModulateSynth synth;
     PeakMeter outputMeter { 2 };
+
+   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+    MoonbaseLicence licence;
+   #endif
 
     static juce::ValueTree getOrCreateStateChild(juce::ValueTree parent, const juce::Identifier& childID);
 

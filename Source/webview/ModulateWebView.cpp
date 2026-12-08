@@ -151,13 +151,19 @@ juce::AudioProcessorEditor* createWebViewEditor (AudioPluginAudioProcessor& proc
         }
     };
 
-    return new WebViewEditor (processor, { .specs = ParameterSpecs::all,
-                                           .parameters = processor.getAPVTS(),
-                                           .presets = &processor.getPresetManager(),
-                                           .meter = &processor.getOutputMeter(),
-                                           .width = editorWidth,
-                                           .height = editorHeight,
-                                           .background = editorBackground,
-                                           .onTick = onTick,
-                                           .withOptions = withOptions });
+    WebViewEditor::Plugin plugin { .specs = ParameterSpecs::all,
+                                   .parameters = processor.getAPVTS(),
+                                   .presets = &processor.getPresetManager(),
+                                   .meter = &processor.getOutputMeter(),
+                                   .width = editorWidth,
+                                   .height = editorHeight,
+                                   .background = editorBackground,
+                                   .onTick = onTick,
+                                   .withOptions = withOptions };
+
+   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+    processor.getLicence().addTo (plugin);
+   #endif
+
+    return new WebViewEditor (processor, plugin);
 }

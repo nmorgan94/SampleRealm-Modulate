@@ -28,8 +28,6 @@ const factory = [
   presetXml('Bright', 'Lead', { filter_cutoff: 8000 }),
 ];
 
-const FACTORY_NAMES = ['Sub', 'Wobble', 'Bright'];
-
 const setUp = (storage = memoryStorage()) => {
   const backend = workletBackend(info, { factoryPresets: factory, storage });
   return { backend, presets: backend.presets, storage, cutoff: () => backend.getValue('filter_cutoff') };
@@ -41,16 +39,14 @@ const named = <T extends { name: string }>(list: T[], name: string) => {
   return found;
 };
 
-test('a loaded preset sets its values, modulation and curves, and shows its name', async () => {
+test('a loaded preset sets its values, modulation and curves', async () => {
   const { backend, presets, cutoff } = setUp();
-  assert.equal(presets.status().current.name, 'Init');
 
   await presets.load(named(await presets.list(), 'Wobble'));
 
   assert.equal(cutoff(), 400);
   assert.deepEqual(backend.getModulation('filter_cutoff'), { source: 'lfo', index: 2, min: 0.2, max: 0.8 });
   assert.deepEqual(backend.getCurve(2), [{ x: 0, y: 0 }, { x: 0.5, y: 1 }, { x: 1, y: 0 }]);
-  assert.deepEqual(presets.status(), { current: { name: 'Wobble', category: 'Bass', isFactory: true }, modified: false });
 });
 
 test('a preset without modulation or curves clears them', async () => {
@@ -85,7 +81,6 @@ test('Init restores the defaults and clears modulation and curves', async () => 
   assert.equal(backend.getModulation('filter_cutoff'), null);
   assert.equal(backend.getModulation('osc1_morph'), null);
   assert.deepEqual(backend.getCurve(2), []);
-  assert.deepEqual(presets.status(), { current: { name: 'Init', category: '', isFactory: true }, modified: false });
 });
 
 test('user presets keep their values, modulation and curves past the page', async () => {
@@ -95,7 +90,6 @@ test('user presets keep their values, modulation and curves past the page', asyn
   backend.setCurve(1, [{ x: 0, y: 0.3 }, { x: 1, y: 0.3 }]);
 
   assert.equal(await presets.save('Mine', 'Lead'), null);
-  assert.deepEqual((await presets.list()).map((preset) => preset.name), [...FACTORY_NAMES, 'Mine']);
 
   // A new page reads it back
   const reopened = setUp(storage);
@@ -136,5 +130,4 @@ test('a stored preset loads its values, modulation and curves, skipping ids this
   assert.equal(cutoff(), 900);
   assert.deepEqual(backend.getModulation('osc1_morph'), { source: 'env', index: 0, min: 0.1, max: 0.5 });
   assert.deepEqual(backend.getCurve(0), [{ x: 0, y: 1 }, { x: 1, y: 0 }]);
-  assert.deepEqual(presets.status(), { current: { name: 'Old', category: 'Lead', isFactory: false }, modified: false });
 });

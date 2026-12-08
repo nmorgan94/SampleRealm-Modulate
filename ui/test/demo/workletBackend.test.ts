@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_CURVE_POINTS, type Level, type Live } from '../../src/backend.ts';
+import { MAX_CURVE_POINTS, type Live } from '../../src/backend.ts';
 import type { EnginePort } from '@samplerealm/modules/demo/workletBackend.ts';
 import { workletBackend } from '../../src/demo/workletBackend.ts';
 import { indexOf, info } from '../engine.ts';
@@ -51,11 +51,9 @@ test("curves are cut to what the engine's points() holds", () => {
   });
 });
 
-test("the worklet's levels and live state reach their listeners", () => {
+test("the worklet's live state reaches its listeners, apart from its levels", () => {
   const backend = workletBackend(info);
-  const levels: Level[] = [];
   const lives: Live[] = [];
-  backend.onLevel((level) => levels.push(level));
   backend.onLive((live) => lives.push(live));
 
   const { port, receive } = fakePort();
@@ -66,6 +64,5 @@ test("the worklet's levels and live state reach their listeners", () => {
   // The engine's live(), as processor.js posts it
   receive({ type: 'frame', frame: Float32Array.of(...live.lfoPhase, ...live.lfoValue, ...live.envelopeLevel, ...live.envelopeProgress, ...live.envelopeStage) });
 
-  assert.deepEqual(levels, [{ peaks: [0.25, 0.5] }]);
   assert.deepEqual(lives, [live]);
 });

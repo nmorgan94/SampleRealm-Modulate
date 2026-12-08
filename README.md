@@ -144,13 +144,34 @@ web demo. Serve the demo to work on it; a plugin build embeds it. The demo needs
   [`wasm.yml`](.github/workflows/wasm.yml) builds the same folder on GitHub as an artifact of that name.
 - The wasm build patches JUCE (`cmake/patches/juce-wasm.patch` in SampleRealm-Modules) until JUCE fixes its wasm support.
 
+## Licensing
+
+`PLUGIN_LICENSING` is `none`, the default until the product is set, or `moonbase`. A build folder keeps what it was
+last given.
+
+```bash
+cmake --preset release -DPLUGIN_LICENSING=moonbase
+```
+
+- With `moonbase`, [Moonbase](https://moonbase.sh)'s JUCE module and screens are built in. The account's address and
+  public key and the product's id, from Moonbase's dashboard, go at the top of `Source/MoonbaseLicence.cpp`. None is
+  a secret. While one is empty the panel says which, and the plugin is silent. The API key never goes in the plugin.
+- Without a licence the output fades to silence and Moonbase's panel shows in place of the editor. With one,
+  "Licence" in the "..." menu shows it.
+- The output plays while Moonbase first reads the stored licence, so a licensed plugin never starts silent.
+- The plugin never starts a trial itself. The panel's button opens the activation page in the browser, which activates
+  a licence or starts the trial.
+- A licence lasts 14 days without Moonbase being reached.
+- The unit tests run licensed and never ask Moonbase. pluginval runs unlicensed.
+
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the Release plugin on macOS and Windows
-and runs the unit tests and pluginval, which opens the editor. It runs on every push to `main`, or by hand from
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the Release plugin on macOS and Windows,
+as it is by default and with `PLUGIN_LICENSING=moonbase`, and runs the unit tests and pluginval, which opens the
+editor. It runs on every push to `main`, or by hand from
 **Actions → CI → Run workflow** or with `gh workflow run ci.yml`.
 
-Each run keeps the unsigned plugins under **Artifacts** for 30 days: `Modulate-macOS.tar.gz` (VST3
+Each run keeps the default build's unsigned plugins under **Artifacts** for 30 days: `Modulate-macOS.tar.gz` (VST3
 and AU) and `Modulate-Windows.tar.gz` (VST3).
 
 [`.github/workflows/wasm.yml`](.github/workflows/wasm.yml) builds and tests the web demo, and keeps

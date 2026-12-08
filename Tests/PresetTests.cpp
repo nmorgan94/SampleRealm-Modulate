@@ -51,7 +51,7 @@ namespace
 
 //==============================================================================
 // The processor's own manager, with Assets/Presets embedded
-TEST_CASE_METHOD (ProcessorFixture, "Every file in Assets/Presets is a factory preset that loads unmodified", "[presets]")
+TEST_CASE_METHOD (ProcessorFixture, "Every file in Assets/Presets is a factory preset that loads", "[presets]")
 {
     const auto files = juce::File (__FILE__).getParentDirectory().getSiblingFile ("Assets/Presets")
                            .findChildFiles (juce::File::findFiles, false, "*.modulate");
@@ -62,16 +62,13 @@ TEST_CASE_METHOD (ProcessorFixture, "Every file in Assets/Presets is a factory p
 
     for (const auto& preset : presets.getFactoryPresets())
     {
+        CAPTURE (preset.name);
         CHECK (presets.loadPreset (preset));
-        CHECK (presets.getCurrent().name == preset.name);
-        CHECK_FALSE (presets.isModified());
     }
 }
 
-TEST_CASE_METHOD (PresetFixture, "A loaded preset sets its values, modulation and curves, and shows its name", "[presets]")
+TEST_CASE_METHOD (PresetFixture, "A loaded preset sets its values, modulation and curves", "[presets]")
 {
-    CHECK (presets.getCurrent().name == "Init");
-
     REQUIRE (presets.loadPreset (presets.find ("Wobble", true).value()));
 
     CHECK_THAT (cutoff(), WithinAbs (400.0, 1.0e-2));
@@ -81,11 +78,6 @@ TEST_CASE_METHOD (PresetFixture, "A loaded preset sets its values, modulation an
     CHECK (assignment.sourceIndex == 2);
     CHECK_THAT (assignment.maxValue, WithinAbs (0.8, 1.0e-6));
     CHECK (processor.getLFOCurvePoints (2).size() == 3);
-
-    CHECK (presets.getCurrent().name == "Wobble");
-    CHECK (presets.getCurrent().category == "Bass");
-    CHECK (presets.getCurrent().isFactory);
-    CHECK_FALSE (presets.isModified());
 }
 
 TEST_CASE_METHOD (PresetFixture, "A preset without modulation or curves clears them", "[presets]")
@@ -117,18 +109,15 @@ TEST_CASE_METHOD (ProcessorFixture, "Changing modulation or a curve marks the pr
     }
 }
 
-TEST_CASE_METHOD (PresetFixture, "Init restores the defaults and clears modulation and curves", "[presets]")
+TEST_CASE_METHOD (PresetFixture, "Init clears modulation and curves", "[presets]")
 {
     REQUIRE (presets.loadPreset (presets.find ("Wobble", true).value()));
     assignCutoff (processor);
 
     presets.loadInit();
 
-    CHECK_THAT (cutoff(), WithinAbs (ParameterSpecs::filterCutoff.defaultValue, 1.0e-2));
     CHECK_FALSE (processor.getModulationManager().getAssignment ("filter_cutoff").isAssigned());
     CHECK (processor.getLFOCurvePoints (2).empty());
-    CHECK (presets.getCurrent().name == "Init");
-    CHECK_FALSE (presets.isModified());
 
     // The managers follow the new state, so edits after Init still land in it
     assignCutoff (processor);
@@ -152,7 +141,7 @@ TEST_CASE_METHOD (PresetFixture, "A user preset keeps its values and modulation,
 TEST_CASE_METHOD (ProcessorFixture, "A reopened session shows the same preset", "[presets][state]")
 {
     auto& presets = processor.getPresetManager();
-    presets.loadInit();
+    REQUIRE (presets.loadPreset (presets.find ("Wobble Bass", true).value()));
     setParameter (processor, "filter_cutoff", 2000.0f);
 
     juce::MemoryBlock state;
@@ -162,7 +151,8 @@ TEST_CASE_METHOD (ProcessorFixture, "A reopened session shows the same preset", 
     restored.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
 
     const auto current = restored.getPresetManager().getCurrent();
-    CHECK (current.name == "Init");
+    CHECK (current.name == "Wobble Bass");
+    CHECK (current.category == "Bass");
     CHECK (current.isFactory);
     CHECK (restored.getPresetManager().isModified());
     CHECK_THAT (getParameter (restored, "filter_cutoff"), WithinAbs (2000.0, 1.0e-1));

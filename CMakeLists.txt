@@ -50,7 +50,12 @@ if(NOT PLUGIN_LICENSING IN_LIST licensingChoices)
     message(FATAL_ERROR "PLUGIN_LICENSING is one of ${licensingChoicesText}, not: ${PLUGIN_LICENSING}")
 endif()
 
+string(REPLACE " " "" pluginBundleId "com.${PLUGIN_COMPANY_NAME}.${PROJECT_NAME}")
+string(TOLOWER "${pluginBundleId}" pluginBundleId)
+
 juce_add_plugin(${PROJECT_NAME}
+        BUNDLE_ID
+          ${pluginBundleId}
         NEEDS_WEB_BROWSER
           TRUE
         NEEDS_WEBVIEW2

@@ -74,7 +74,7 @@ Every command is the same on macOS and Windows, except the rows marked **macOS**
 | Run the unit tests against a Release build | `cmake --workflow --preset unit-release` |
 | Run all tests against a Release build | `cmake --workflow --preset test-release` |
 | Launch the Standalone app (Debug) | `cmake --build --preset run` |
-| Install the plugin: **macOS** | Automatic on every build |
+| Install the plugin: **macOS** | Automatic on every Debug build |
 | Install the plugin: **Windows** | `cmake --build --preset install-windows`, from an administrator prompt |
 | Open in an IDE: **macOS** | `cmake --preset xcode`, then open `build-xcode/Modulate.xcodeproj` |
 | Open in an IDE: **Windows** | Open `build-debug\Modulate.sln` in Visual Studio after a Debug build |
@@ -120,8 +120,10 @@ to 10; use `-DPLUGINVAL_STRICTNESS=5` (range 1–10) for a faster run, or `-DENA
 skip pluginval entirely.
 
 The AU test validates the installed component in `~/Library/Audio/Plug-Ins/Components`, since macOS
-resolves Audio Units through its registry rather than by path, so it needs `PLUGIN_COPY_AFTER_BUILD`
-left on. Whichever configuration was built most recently is the one installed. Steinberg's VST3
+resolves Audio Units through its registry rather than by path. A Debug build is installed there. A Release build
+is installed only when `PLUGIN_COPY_RELEASE=ON` is in the environment as it is configured, as CI sets on macOS.
+Without it the Release AU test, `validate` included, checks whichever plugin is installed, usually the Debug one.
+Steinberg's VST3
 conformance validator is off by default, as it pulls ~300MB of SDK for one extra test; enable it
 with `-DPLUGINVAL_VST3_VALIDATOR=ON`.
 
@@ -146,16 +148,15 @@ web demo. Serve the demo to work on it; a plugin build embeds it. The demo needs
 
 ## Licensing
 
-`PLUGIN_LICENSING` is `none`, the default until the product is set, or `moonbase`. A build folder keeps what it was
-last given.
-
-```bash
-cmake --preset release -DPLUGIN_LICENSING=moonbase
-```
+The presets choose: a Debug build has no licence check, and a Release build is licensed as it ships.
+`PLUGIN_LICENSING` in `CMakeLists.txt` is what they set, to `none` or `moonbase`; a build made without a preset is
+licensed. On macOS a Debug build is copied into the plug-in folders; [Validating the Plugin](#validating-the-plugin) says when a Release
+build is.
 
 - With `moonbase`, [Moonbase](https://moonbase.sh)'s JUCE module and screens are built in. The account's address and
   public key and the product's id, from Moonbase's dashboard, go at the top of `Source/MoonbaseLicence.cpp`. None is
-  a secret. While one is empty the panel says which, and the plugin is silent. The API key never goes in the plugin.
+  a secret. Were one empty the panel would say which, and the plugin would be silent. The API key never goes in the
+  plugin.
 - Without a licence the output fades to silence and Moonbase's panel shows in place of the editor. With one,
   "Licence" in the "..." menu shows it.
 - The output plays while Moonbase first reads the stored licence, so a licensed plugin never starts silent.
@@ -166,12 +167,13 @@ cmake --preset release -DPLUGIN_LICENSING=moonbase
 
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the Release plugin on macOS and Windows,
-as it is by default and with `PLUGIN_LICENSING=moonbase`, and runs the unit tests and pluginval, which opens the
-editor. It runs on every push to `main`, or by hand from
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the Release plugin on macOS and Windows
+and runs the unit tests and pluginval. The plugin is unlicensed there, so for pluginval the editor's page loads
+behind Moonbase's panel and the synth runs with its output silenced. A Debug build isn't made. It runs
+on every push to `main`, or by hand from
 **Actions → CI → Run workflow** or with `gh workflow run ci.yml`.
 
-Each run keeps the default build's unsigned plugins under **Artifacts** for 30 days: `Modulate-macOS.tar.gz` (VST3
+Each run keeps the Release build's unsigned plugins under **Artifacts** for 30 days: `Modulate-macOS.tar.gz` (VST3
 and AU) and `Modulate-Windows.tar.gz` (VST3).
 
 [`.github/workflows/wasm.yml`](.github/workflows/wasm.yml) builds and tests the web demo, and keeps

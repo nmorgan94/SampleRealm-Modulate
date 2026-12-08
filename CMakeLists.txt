@@ -40,9 +40,9 @@ else()
 endif()
 option(PLUGIN_COPY_AFTER_BUILD "Copy the plugin into the system plug-in folders after building" ${copyDefault})
 
-# none until the product is set in Source/MoonbaseLicence.cpp, then moonbase
+# Set by the presets: none for debug, moonbase for release. A build made without one is licensed
 set(licensingChoices none moonbase)
-set(PLUGIN_LICENSING "none" CACHE STRING "How the plugin is licensed")
+set(PLUGIN_LICENSING "moonbase" CACHE STRING "How the plugin is licensed")
 set_property(CACHE PLUGIN_LICENSING PROPERTY STRINGS ${licensingChoices})
 
 if(NOT PLUGIN_LICENSING IN_LIST licensingChoices)

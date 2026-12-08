@@ -10,9 +10,19 @@ namespace
 
     // From Moonbase's dashboard: the account's address and public key, and the product's id. None is a secret.
     // While one is empty the panel says which, and the plugin is silent
-    constexpr auto endpoint = "";
-    constexpr auto productId = "";
-    constexpr auto publicKey = "";
+    constexpr auto endpoint = "https://samplerealm.moonbase.sh";
+    constexpr auto productId = "samplerealm-modulate";
+    constexpr auto publicKey = R"(-----BEGIN RSA PUBLIC KEY-----
+MIIBigKCAYEAvd/5jn9e/OJijY7Sgti3lHq6IUUm/RMX/8nfHpb85hEVTxSIVk4A
+Tw0CLxDHyykcp6Ovi4X/xzqJYoroA8SEtw6KgHxwUPqsZgpA8FoVC4MevYFB3Xlz
+PgHM02p7M/Y7CFCut0RqBgXeb6bjA9teTJKIRLurL2X1QrXk7Is1ovSqSeiHM6lE
+Z6GJfBiiEjuG7+IQlYn00Iv8kDs/7K2P4rxjuqH7zXnmrJ/JSPRanNLOK9ZRcetI
+a0oLaJIZ1x+pwvwCukLKsVmSDoE/fUQk5/KgRg/7KmVY166oEdpvi63aEK80LxlI
+mbgeBPQeb31HVPuy6Pd6aFSzRkkwqYdESPcBrZXnupr/njzDzEDGMUyfIB/eReAx
+0e+esqPJYMoJGkiYxj82CzG2onXyVQvGCOqO8uOWY4GuQsewXe/jo1Mic1KlFkCi
+HWGvhYb+ENpE923trFC1nxqE25QL+7w3NKVky2rQXjshJNWwxdIBE95j44DkI7ca
+se64cUZth8o9AgMBAAE=
+-----END RSA PUBLIC KEY-----)";
 
     std::optional<bool> offlineLicensed;
 
@@ -34,6 +44,13 @@ namespace
 
         // How long a licence lasts without Moonbase being reached
         config.onlineGracePeriod = std::chrono::hours (24 * 14);
+
+        // The output plays while the first check waits, so it doesn't wait long
+        config.httpConnectTimeout = std::chrono::seconds (5);
+        config.httpRequestTimeout = std::chrono::seconds (10);
+
+        // A new version is offered in the licence panel, not put over the editor
+        config.autoPresentUpdate = false;
 
         // As ui/src/styles.css
         const juce::Colour background (0xff060707), widget (0xff0e1413), accent (0xff5df2a0), pale (0xffd3ffe4);

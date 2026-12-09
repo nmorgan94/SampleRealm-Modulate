@@ -122,7 +122,7 @@ skip pluginval entirely.
 The AU test validates the installed component in `~/Library/Audio/Plug-Ins/Components`, since macOS
 resolves Audio Units through its registry rather than by path. A Debug build is installed there. A Release build
 is installed only when `PLUGIN_COPY_RELEASE=ON` is in the environment as it is configured, as CI sets on macOS.
-Without it the Release AU test, `validate` included, checks whichever plugin is installed, usually the Debug one.
+Without it a Release build has no AU test, `validate` included.
 Steinberg's VST3
 conformance validator is off by default, as it pulls ~300MB of SDK for one extra test; enable it
 with `-DPLUGINVAL_VST3_VALIDATOR=ON`.
@@ -157,12 +157,18 @@ build is.
   public key and the product's id, from Moonbase's dashboard, go at the top of `Source/MoonbaseLicence.cpp`. None is
   a secret. Were one empty the panel would say which, and the plugin would be silent. The API key never goes in the
   plugin.
+- `PLUGIN_OFFLINE_PAGE` in `CMakeLists.txt` is the web page the panel names for offline activation, where a machine
+  file is swapped for a licence file.
+- `PLUGIN_IS_FREE` in `CMakeLists.txt` is `TRUE`: the panel says the plugin is free and offers no trial. A free
+  plugin still needs activating.
 - Without a licence the output fades to silence and Moonbase's panel shows in place of the editor. With one,
   "Licence" in the "..." menu shows it.
 - The output plays while Moonbase first reads the stored licence, so a licensed plugin never starts silent.
-- The plugin never starts a trial itself. The panel's button opens the activation page in the browser, which activates
-  a licence or starts the trial.
-- A licence lasts 14 days without Moonbase being reached.
+- The panel's button opens the activation page in the browser, which activates a licence or starts the trial. The
+  plugin asks for the trial itself only when Moonbase refuses its stored licence, as when the computer was removed
+  from it, and only on a computer where a trial has already run: it then goes back to what is left of that trial.
+- A licence lasts 14 days without Moonbase being reached. A loaded plugin checks it online at most once a day, as
+  Moonbase bills each check, so a removed computer or an ended trial can take a day to lock.
 - The unit tests run licensed and never ask Moonbase. pluginval runs unlicensed.
 
 ## CI

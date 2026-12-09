@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@juce-framework/webview": "1.0.0",
-    "@samplerealm/modules": "github:nmorgan94/SampleRealm-Modules#70340e5a696c1c6f3d3cc6cb702a7627bba06a7b",
+    "@samplerealm/modules": "github:nmorgan94/SampleRealm-Modules#720e800e987d7f08012773f41139dce3d472325c",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },

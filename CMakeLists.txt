@@ -11,6 +11,10 @@ set(PLUGIN_MANUFACTURER_CODE Sprm)
 set(PLUGIN_CODE Mdlt)
 # TRUE for an instrument, which then takes MIDI
 set(PLUGIN_IS_SYNTH TRUE)
+# With moonbase, the page that swaps a machine file for a licence file. Moonbase's own while empty
+set(PLUGIN_OFFLINE_PAGE "https://samplerealm.com/activate/offline")
+# With moonbase, TRUE for a plugin that costs nothing, which its panel then says, and offers no trial
+set(PLUGIN_IS_FREE TRUE)
 
 # Enables `ctest`
 enable_testing()
@@ -132,7 +136,9 @@ set(AssetFiles ${PresetFiles})
 
 # Moonbase's panel is drawn by JUCE, not the page
 if(PLUGIN_LICENSING STREQUAL "moonbase")
-    list(APPEND AssetFiles "${CMAKE_CURRENT_SOURCE_DIR}/Assets/OrbitronVariable.ttf")
+    list(APPEND AssetFiles
+        "${CMAKE_CURRENT_SOURCE_DIR}/Assets/OrbitronVariable.ttf"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Logo.svg")
 endif()
 
 juce_add_binary_data(${PROJECT_NAME}_Assets
@@ -186,6 +192,9 @@ if(PLUGIN_LICENSING STREQUAL "moonbase")
 
     juce_add_module("${moonbase-cpp_SOURCE_DIR}/modules/moonbase_licensing")
     target_link_libraries(${PROJECT_NAME} PRIVATE moonbase_licensing)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE
+        PLUGIN_OFFLINE_PAGE="${PLUGIN_OFFLINE_PAGE}"
+        PLUGIN_IS_FREE=$<BOOL:${PLUGIN_IS_FREE}>)
 endif()
 
 include(${SampleRealm-Modules_SOURCE_DIR}/cmake/Pluginval.cmake)

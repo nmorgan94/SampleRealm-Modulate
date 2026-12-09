@@ -32,6 +32,8 @@ private:
     moonbase::juce_integration::LicenseGate gate;
     // While Moonbase first reads the stored licence, when a licensed plugin would otherwise start silent
     std::atomic<bool> checking { false };
+    // Beside the licence, once a trial has run on this computer
+    const juce::File trialStarted;
     juce::Component::SafePointer<moonbase::juce_integration::ActivationComponent> panel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MoonbaseLicence)

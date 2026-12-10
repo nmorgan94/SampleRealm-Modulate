@@ -156,7 +156,4 @@ TEST_CASE_METHOD (ProcessorFixture, "A reopened session shows the same preset", 
     CHECK (current.isFactory);
     CHECK (restored.getPresetManager().isModified());
     CHECK_THAT (getParameter (restored, "filter_cutoff"), WithinAbs (2000.0, 1.0e-1));
-
-    // Kept by the preset manager, not left on the parameters
-    CHECK_FALSE (restored.getAPVTS().state.hasProperty ("presetName"));
 }

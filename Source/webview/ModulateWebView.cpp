@@ -161,7 +161,7 @@ juce::AudioProcessorEditor* createWebViewEditor (AudioPluginAudioProcessor& proc
                                    .onTick = onTick,
                                    .withOptions = withOptions };
 
-   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+   #if JUCE_MODULE_AVAILABLE_moonbase
     processor.getLicence().addTo (plugin);
    #endif
 

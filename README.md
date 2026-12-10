@@ -146,36 +146,10 @@ web demo. Serve the demo to work on it; a plugin build embeds it. The demo needs
   [`wasm.yml`](.github/workflows/wasm.yml) builds the same folder on GitHub as an artifact of that name.
 - The wasm build patches JUCE (`cmake/patches/juce-wasm.patch` in SampleRealm-Modules) until JUCE fixes its wasm support.
 
-## Licensing
-
-The presets choose: a Debug build has no licence check, and a Release build is licensed as it ships.
-`PLUGIN_LICENSING` in `CMakeLists.txt` is what they set, to `none` or `moonbase`; a build made without a preset is
-licensed. On macOS a Debug build is copied into the plug-in folders; [Validating the Plugin](#validating-the-plugin) says when a Release
-build is.
-
-- With `moonbase`, [Moonbase](https://moonbase.sh)'s JUCE module and screens are built in. The account's address and
-  public key and the product's id, from Moonbase's dashboard, go at the top of `Source/MoonbaseLicence.cpp`. None is
-  a secret. Were one empty the panel would say which, and the plugin would be silent. The API key never goes in the
-  plugin.
-- `PLUGIN_OFFLINE_PAGE` in `CMakeLists.txt` is the web page the panel names for offline activation, where a machine
-  file is swapped for a licence file.
-- `PLUGIN_IS_FREE` in `CMakeLists.txt` is `TRUE`: the panel says the plugin is free and offers no trial. A free
-  plugin still needs activating.
-- Without a licence the output fades to silence and Moonbase's panel shows in place of the editor. With one,
-  "Licence" in the "..." menu shows it.
-- The output plays while Moonbase first reads the stored licence, so a licensed plugin never starts silent.
-- The panel's button opens the activation page in the browser, which activates a licence or starts the trial. The
-  plugin asks for the trial itself only when Moonbase refuses its stored licence, as when the computer was removed
-  from it, and only on a computer where a trial has already run: it then goes back to what is left of that trial.
-- A licence lasts 14 days without Moonbase being reached. A loaded plugin checks it online at most once a day, as
-  Moonbase bills each check, so a removed computer or an ended trial can take a day to lock.
-- The unit tests run licensed and never ask Moonbase. pluginval runs unlicensed.
-
 ## CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the Release plugin on macOS and Windows
-and runs the unit tests and pluginval. The plugin is unlicensed there, so for pluginval the editor's page loads
-behind Moonbase's panel and the synth runs with its output silenced. A Debug build isn't made. It runs
+and runs the unit tests and pluginval. A Debug build isn't made. It runs
 on every push to `main`, or by hand from
 **Actions → CI → Run workflow** or with `gh workflow run ci.yml`.
 

@@ -6,8 +6,12 @@
 #include "ModulationManager.h"
 #include "Parameters.h"
 #include "LFOCurveState.h"
-#include "MoonbaseLicence.h"
 #include <editor/editor.h>
+
+// Only with PLUGIN_LICENSING=moonbase
+#if JUCE_MODULE_AVAILABLE_moonbase
+ #include <moonbase/moonbase.h>
+#endif
 
 //==============================================================================
 class AudioPluginAudioProcessor final : public juce::AudioProcessor,
@@ -78,7 +82,7 @@ public:
 
     ModulateSynth::Curves getLFOCurves() const { return lfoCurveState.getCurves(); }
 
-   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+   #if JUCE_MODULE_AVAILABLE_moonbase
     MoonbaseLicence& getLicence() { return licence; }
    #endif
 
@@ -94,7 +98,7 @@ private:
     ModulateSynth synth;
     PeakMeter outputMeter { 2 };
 
-   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+   #if JUCE_MODULE_AVAILABLE_moonbase
     MoonbaseLicence licence;
    #endif
 

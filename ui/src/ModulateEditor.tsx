@@ -94,14 +94,8 @@ function sourceHandling(backend: ModulateBackend, root: HTMLElement, carried: HT
   };
 }
 
-interface ModulateEditorProps {
-  backend: ModulateBackend;
-  // Only in a plugin licensed by Moonbase: shows its panel in place of the page
-  showLicence?: () => void;
-}
-
 // The demo re-renders on every key press
-export const ModulateEditor = memo(function ModulateEditor({ backend, showLicence }: ModulateEditorProps) {
+export const ModulateEditor = memo(function ModulateEditor({ backend }: { backend: ModulateBackend }) {
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const carried = useRef<HTMLDivElement>(null);
   const liveLayer = useMemo(() => createLiveLayer(backend), [backend]);
@@ -128,7 +122,6 @@ export const ModulateEditor = memo(function ModulateEditor({ backend, showLicenc
               prompt={prompt}
               showManual={manual.showManual}
               meter={(bounds) => <MasterMeter backend={backend} bounds={bounds} />}
-              ownMenuItems={showLicence && (() => [{ kind: 'item', label: 'Licence', onSelect: showLicence }])}
             />
 
             {[0, 1, 2].map((index) => (

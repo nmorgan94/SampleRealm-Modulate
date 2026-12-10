@@ -25,11 +25,11 @@
     {
       "name": "release",
       "displayName": "Release",
-      "description": "Release build with optimizations, licensed as it ships. Copied into the plug-in folders only when PLUGIN_COPY_RELEASE is ON",
+      "description": "Release build with optimizations and no licence check, as it ships. Copied into the plug-in folders only when PLUGIN_COPY_RELEASE is ON",
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "PLUGIN_LICENSING": "moonbase",
+        "PLUGIN_LICENSING": "none",
         "PLUGIN_COPY_AFTER_BUILD": "$penv{PLUGIN_COPY_RELEASE}"
       }
     },

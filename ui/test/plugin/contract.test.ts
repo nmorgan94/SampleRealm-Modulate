@@ -7,9 +7,8 @@ import { EDITOR_HEIGHT, EDITOR_WIDTH } from '../../src/layout.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-// With the licence's, which only a plugin licensed by Moonbase has
-const cpp = read('../../../Source/webview/ModulateWebView.cpp') + read('../../../Source/MoonbaseLicence.cpp');
-const page = read('../../src/plugin/pluginBackend.ts') + read('../../src/plugin/index.tsx');
+const cpp = read('../../../Source/webview/ModulateWebView.cpp');
+const page = read('../../src/plugin/pluginBackend.ts');
 
 const styles = read('../../src/styles.css');
 

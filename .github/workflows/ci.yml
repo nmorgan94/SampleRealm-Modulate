@@ -44,7 +44,6 @@ jobs:
       - name: Build (Release)
         run: cmake --workflow --preset release
 
-      # Unlicensed here: the editor's page loads behind Moonbase's panel, and the synth runs but its output is silenced
       - name: Tests and pluginval (Release)
         run: cmake --workflow --preset test-release
 

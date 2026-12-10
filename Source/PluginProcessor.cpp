@@ -132,7 +132,7 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     synth.setSettings(currentSettings());
     synth.prepare(sampleRate, samplesPerBlock, getTotalNumOutputChannels());
 
-   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+   #if JUCE_MODULE_AVAILABLE_moonbase
     licence.prepare (sampleRate);
    #endif
 }
@@ -175,7 +175,7 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     synth.setSettings(currentSettings());
     synth.process(buffer, midiMessages, Transport::from(getPlayHead()));
 
-   #if JUCE_MODULE_AVAILABLE_moonbase_licensing
+   #if JUCE_MODULE_AVAILABLE_moonbase
     licence.process (buffer);
    #endif
 

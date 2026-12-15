@@ -7,6 +7,7 @@
 #include "Parameters.h"
 #include "LFOCurveState.h"
 #include <editor/editor.h>
+#include <updates/updates.h>
 
 // Only with PLUGIN_LICENSING=moonbase
 #if JUCE_MODULE_AVAILABLE_moonbase
@@ -58,6 +59,9 @@ public:
 
     static PresetManager::Config createPresetConfig();
 
+    // Made on first use, which reads its file: an editor's, never the host's scan
+    updates::UpdateCheck& getUpdateCheck();
+
     //==============================================================================
     const ModulateSynth::Live& getLive() const { return synth.getLive(); }
 
@@ -101,6 +105,8 @@ private:
    #if JUCE_MODULE_AVAILABLE_moonbase
     MoonbaseLicence licence;
    #endif
+
+    std::unique_ptr<updates::UpdateCheck> updateCheck;
 
     static juce::ValueTree getOrCreateStateChild(juce::ValueTree parent, const juce::Identifier& childID);
 

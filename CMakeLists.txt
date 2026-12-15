@@ -11,6 +11,8 @@ set(PLUGIN_MANUFACTURER_CODE Sprm)
 set(PLUGIN_CODE Mdlt)
 # TRUE for an instrument, which then takes MIDI
 set(PLUGIN_IS_SYNTH TRUE)
+# The plugin's page on the website, which it asks for updates. Empty never asks
+set(PLUGIN_UPDATE_PAGE "https://samplerealm.com/plugins/samplerealm-modulate")
 # With moonbase, the product's id on Moonbase's dashboard
 set(PLUGIN_MOONBASE_PRODUCT samplerealm-modulate)
 # With moonbase, TRUE for a plugin that costs nothing, which its panel then says, and offers no trial
@@ -120,7 +122,7 @@ target_compile_definitions(${PROJECT_NAME}
 
 # A preset file ends in the project's name, in lower case
 string(TOLOWER ".${PROJECT_NAME}" presetExtension)
-target_compile_definitions(${PROJECT_NAME} PRIVATE PLUGIN_PRESET_EXTENSION="${presetExtension}")
+target_compile_definitions(${PROJECT_NAME} PRIVATE PLUGIN_PRESET_EXTENSION="${presetExtension}" PLUGIN_UPDATE_PAGE="${PLUGIN_UPDATE_PAGE}")
 
 # The factory presets. The page brings its own font and manual
 file(GLOB_RECURSE PresetFiles
@@ -145,6 +147,7 @@ target_link_libraries(${PROJECT_NAME}
         juce::juce_audio_utils
         juce::juce_dsp
         samplerealm::webview_editor
+        samplerealm::updates
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags

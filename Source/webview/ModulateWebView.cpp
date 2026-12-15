@@ -155,6 +155,7 @@ juce::AudioProcessorEditor* createWebViewEditor (AudioPluginAudioProcessor& proc
                                    .parameters = processor.getAPVTS(),
                                    .presets = &processor.getPresetManager(),
                                    .meter = &processor.getOutputMeter(),
+                                   .updates = &processor.getUpdateCheck(),
                                    .width = editorWidth,
                                    .height = editorHeight,
                                    .background = editorBackground,

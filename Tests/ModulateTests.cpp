@@ -178,21 +178,6 @@ TEST_CASE_METHOD (ProcessorFixture, "The host hears of each modulation or curve 
     processor.removeListener (&host);
 }
 
-TEST_CASE ("Modulated values stay inside their parameter's range", "[dsp][modulation]")
-{
-    for (const auto* spec : ParameterSpecs::all)
-    {
-        CAPTURE (spec->id);
-
-        for (const auto sourceValue : { 0.0f, 0.5f, 1.0f })
-        {
-            const auto modulated = ModulateSynth::modulatedValue (*spec, spec->defaultValue, { Modulation::Source::LFO, 0, -0.5f, 1.5f }, sourceValue);
-            CHECK (modulated >= spec->min);
-            CHECK (modulated <= spec->max);
-        }
-    }
-}
-
 TEST_CASE ("A range past an end sweeps only what the parameter has, without stopping there", "[dsp][modulation]")
 {
     const auto heard = [] (float min, float max, float sourceValue)

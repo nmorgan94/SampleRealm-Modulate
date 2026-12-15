@@ -185,7 +185,15 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
 //==============================================================================
 bool AudioPluginAudioProcessor::hasEditor() const
 {
-    return true; 
+    return true;
+}
+
+updates::UpdateCheck& AudioPluginAudioProcessor::getUpdateCheck()
+{
+    if (updateCheck == nullptr)
+        updateCheck = std::make_unique<updates::UpdateCheck> (PLUGIN_UPDATE_PAGE);
+
+    return *updateCheck;
 }
 
 juce::AudioProcessorEditor* AudioPluginAudioProcessor::createEditor()

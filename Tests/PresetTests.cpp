@@ -138,22 +138,7 @@ TEST_CASE_METHOD (PresetFixture, "A user preset keeps its values and modulation,
     CHECK (processor.getModulationManager().getAssignment ("filter_cutoff").isEnvelope());
 }
 
-TEST_CASE_METHOD (ProcessorFixture, "A reopened session shows the same preset", "[presets][state]")
+TEST_CASE_METHOD (ProcessorFixture, "A session reopens with its preset and every parameter as saved", "[presets][state]")
 {
-    auto& presets = processor.getPresetManager();
-    REQUIRE (presets.loadPreset (presets.find ("Wobble Bass", true).value()));
-    setParameter (processor, "filter_cutoff", 2000.0f);
-
-    juce::MemoryBlock state;
-    processor.getStateInformation (state);
-
-    AudioPluginAudioProcessor restored;
-    restored.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
-
-    const auto current = restored.getPresetManager().getCurrent();
-    CHECK (current.name == "Wobble Bass");
-    CHECK (current.category == "Bass");
-    CHECK (current.isFactory);
-    CHECK (restored.getPresetManager().isModified());
-    CHECK_THAT (getParameter (restored, "filter_cutoff"), WithinAbs (2000.0, 1.0e-1));
+    sessionReopensAsSaved (processor);
 }

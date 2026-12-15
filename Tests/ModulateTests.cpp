@@ -39,46 +39,27 @@ namespace
 //==============================================================================
 TEST_CASE_METHOD (ProcessorFixture, "Only mono or stereo output layouts are supported", "[buses]")
 {
-    using Set = juce::AudioChannelSet;
-
-    // A synth has no input bus, so each layout is { {}, { output bus } }
-    CHECK (processor.isBusesLayoutSupported ({ {}, { Set::mono() } }));
-    CHECK (processor.isBusesLayoutSupported ({ {}, { Set::stereo() } }));
-
-    CHECK_FALSE (processor.isBusesLayoutSupported ({ {}, { Set::create5point1() } }));
-    CHECK_FALSE (processor.isBusesLayoutSupported ({ {}, { Set::quadraphonic() } }));
+    onlyMonoOrStereoOut (processor);
 }
 
 //==============================================================================
 TEST_CASE_METHOD (ProcessorFixture, "Invalid state is ignored", "[state]")
 {
-    setParameter (processor, "master_gain", -3.0f);
-    processor.getModulationManager().setAssignment ("filter_cutoff",
-        { ModulationManager::ModulationSource::Envelope, 1, 0.0f, 1.0f });
+    invalidStateIsIgnored (processor);
+}
 
-    SECTION ("Random bytes")
-    {
-        const char garbage[] = "definitely not plugin state";
-        processor.setStateInformation (garbage, static_cast<int> (sizeof (garbage)));
-    }
+TEST_CASE_METHOD (ProcessorFixture, "Invalid state leaves the modulation", "[state]")
+{
+    const Modulation::Assignment set { Modulation::Source::LFO, 3, 0.25f, 0.5f };
+    processor.getModulationManager().setAssignment ("master_gain", set);
 
-    SECTION ("Empty data")
-    {
-        processor.setStateInformation (nullptr, 0);
-    }
+    giveInvalidState (processor);
 
-    SECTION ("Valid XML with the wrong root tag")
-    {
-        juce::MemoryBlock state;
-        juce::AudioProcessor::copyXmlToBinary (juce::XmlElement ("SomethingElse"), state);
-        processor.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
-    }
-
-    CHECK_THAT (getParameter (processor, "master_gain"), WithinAbs (-3.0, 1.0e-4));
-
-    const auto assignment = processor.getModulationManager().getAssignment ("filter_cutoff");
-    CHECK (assignment.isEnvelope());
-    CHECK (assignment.sourceIndex == 1);
+    const auto kept = processor.getModulationManager().getAssignment ("master_gain");
+    CHECK (kept.isLFO());
+    CHECK (kept.sourceIndex == set.sourceIndex);
+    CHECK (juce::exactlyEqual (kept.minValue, set.minValue));
+    CHECK (juce::exactlyEqual (kept.maxValue, set.maxValue));
 }
 
 //==============================================================================

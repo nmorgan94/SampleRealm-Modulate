@@ -1,24 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include "TestHelpers.h"
-
-using Catch::Matchers::WithinAbs;
 
 //==============================================================================
 TEST_CASE_METHOD (TestHelpers::ProcessorFixture, "Parameters match the snapshot hosts rely on", "[parameters]")
 {
-    struct Expected
-    {
-        const char* id;
-        int versionHint;
-        const char* name;
-        const char* label;
-        float start, end, interval, skew, defaultValue;
-        std::array<const char*, 3> textAt0HalfAnd1;
-    };
-
-    const std::vector<Expected> snapshot {
+    TestHelpers::parametersMatch (processor, {
         { "master_gain", 1, "Master Gain", "", -24.0f, 6.0f, 0.1f, 1.0f, -9.0f, { "-24.0", "-9.0", "6.0" } },
         { "osc1_enable", 1, "Osc 1 Enable", "", 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, { "Off", "Off", "On" } },
         { "osc1_waveform", 1, "Osc 1 Waveform", "", 0.0f, 20.0f, 1.0f, 1.0f, 0.0f, { "Sine", "Feedback Fm", "Trapezoid" } },
@@ -105,36 +92,7 @@ TEST_CASE_METHOD (TestHelpers::ProcessorFixture, "Parameters match the snapshot 
         { "env4_attack_curve", 1, "Env 4 Attack Curve", "", -1.0f, 1.0f, 0.001f, 1.0f, 0.0f, { "-1.000", "0.000", "1.000" } },
         { "env4_decay_curve", 1, "Env 4 Decay Curve", "", -1.0f, 1.0f, 0.001f, 1.0f, 0.0f, { "-1.000", "0.000", "1.000" } },
         { "env4_release_curve", 1, "Env 4 Release Curve", "", -1.0f, 1.0f, 0.001f, 1.0f, 0.0f, { "-1.000", "0.000", "1.000" } },
-    };
-
-    const auto& parameters = processor.getParameters();
-    REQUIRE (static_cast<size_t> (parameters.size()) == snapshot.size());
-
-    for (size_t i = 0; i < snapshot.size(); ++i)
-    {
-        const auto& expected = snapshot[i];
-        CAPTURE (i, expected.id);
-
-        auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (parameters[static_cast<int> (i)]);
-        REQUIRE (parameter != nullptr);
-
-        CHECK (parameter->getParameterID() == expected.id);
-        CHECK (parameter->getVersionHint() == expected.versionHint);
-        CHECK (parameter->getName (100) == expected.name);
-        CHECK (parameter->getLabel() == expected.label);
-
-        const auto& range = parameter->getNormalisableRange();
-        CHECK_THAT (range.start, WithinAbs (expected.start, 1.0e-6));
-        CHECK_THAT (range.end, WithinAbs (expected.end, 1.0e-6));
-        CHECK_THAT (range.interval, WithinAbs (expected.interval, 1.0e-6));
-        CHECK_THAT (range.skew, WithinAbs (expected.skew, 1.0e-6));
-        // Coarse Pitch's default snaps to -0.000001
-        CHECK_THAT (parameter->convertFrom0to1 (parameter->getDefaultValue()), WithinAbs (expected.defaultValue, 1.0e-5));
-
-        CHECK (parameter->getText (0.0f, 100) == expected.textAt0HalfAnd1[0]);
-        CHECK (parameter->getText (0.5f, 100) == expected.textAt0HalfAnd1[1]);
-        CHECK (parameter->getText (1.0f, 100) == expected.textAt0HalfAnd1[2]);
-    }
+    });
 }
 
 TEST_CASE_METHOD (TestHelpers::ProcessorFixture, "The specs' ranges convert as the parameters' do", "[parameters]")

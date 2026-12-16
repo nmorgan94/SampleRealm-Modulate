@@ -4,7 +4,7 @@
 #include <samplerealm/PeakMeter.h>
 #include "dsp/ModulateSynth.h"
 #include "ModulationManager.h"
-#include "Parameters.h"
+#include "shared/ParameterSpecs.h"
 #include "LFOCurveState.h"
 #include <editor/editor.h>
 #include <updates/updates.h>
@@ -95,7 +95,8 @@ private:
     static inline const juce::Identifier lfoCurvesStateID { "LFOCurves" };
     //==============================================================================
     juce::AudioProcessorValueTreeState apvts { *this, nullptr, "Parameters",
-                                               createParameterLayout (ParameterSpecs::all, Parameters::versionHint) };
+                                               createParameterLayout (ParameterSpecs::all) };
+    const ParameterValues parameterValues { apvts, ParameterSpecs::all };
     ModulationManager modulationManager;
     LFOCurveState lfoCurveState;
     PresetManager presetManager { apvts, createPresetConfig() };

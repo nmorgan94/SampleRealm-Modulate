@@ -1,4 +1,5 @@
 #include "ModulateWebView.h"
+#include "../Parameters.h"
 #include <webview_editor/webview_editor.h>
 
 namespace

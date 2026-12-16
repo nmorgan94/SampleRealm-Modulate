@@ -32,7 +32,6 @@ PresetManager::Config AudioPluginAudioProcessor::createPresetConfig()
     config.fileExtension = PLUGIN_PRESET_EXTENSION;
     config.userDirectory = PresetManager::getDefaultUserDirectory (JucePlugin_Manufacturer, JucePlugin_Name);
     config.author        = JucePlugin_Manufacturer;
-    config.formatVersion = Parameters::versionHint;
 
     // Factory presets are embedded from Assets/Presets
     for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
@@ -54,7 +53,7 @@ PresetManager::Config AudioPluginAudioProcessor::createPresetConfig()
 //==============================================================================
 ModulateSynth::Settings AudioPluginAudioProcessor::currentSettings() const
 {
-    return makeSynthSettings([this](const ParameterSpecs::Spec& spec) { return apvts.getRawParameterValue(spec.id)->load(); },
+    return makeSynthSettings([this](const ParameterSpecs::Spec& spec) { return parameterValues.valueOf(spec); },
                              modulationManager.getAssignments(), lfoCurveState.getCurves());
 }
 

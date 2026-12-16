@@ -6,8 +6,6 @@
 
 namespace Parameters
 {
-    inline constexpr int versionHint = 1;
-
     // Where the parameter is in ParameterSpecs::all
     inline std::optional<size_t> indexOf (const juce::String& id)
     {
